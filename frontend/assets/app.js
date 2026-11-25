@@ -1961,6 +1961,40 @@ function buildNav() {
       }
     }
 
+    // Glycemic status, when the values are in a range the treatment goal was
+    // written for. Shown as one comparison with one published goal, never as a
+    // grade: there is no validated mild/moderate/severe scheme for type 2, and
+    // the backend says so in the payload too.
+    var gly = body.glycemic || {};
+    if (!body.emergency && gly.applicable) {
+      var gc = card("Glycemic status");
+      var gp = el("p");
+      gp.innerHTML = "<b></b>";
+      gp.querySelector("b").textContent =
+        gly.glycemic_status.charAt(0).toUpperCase() + gly.glycemic_status.slice(1) + ".";
+      gc.appendChild(gp);
+      var gd = el("p"); gd.textContent = gly.detail || ""; gc.appendChild(gd);
+      gc.appendChild(note("info", "This is not a severity grade", gly.not_a_severity_note || ""));
+      if (gly.dimensions_not_assessed && gly.dimensions_not_assessed.length) {
+        var det = el("details", "card subcard");
+        var sum = el("summary");
+        sum.textContent = "What this check did not look at ("
+          + gly.dimensions_not_assessed.length + ")";
+        det.appendChild(sum);
+        var ul = el("ul");
+        gly.dimensions_not_assessed.forEach(function (d) {
+          var li = el("li");
+          li.innerHTML = "<b></b>";
+          li.querySelector("b").textContent = d.dimension + " — ";
+          li.appendChild(document.createTextNode("needs " + d.requires + "."));
+          ul.appendChild(li);
+        });
+        det.appendChild(ul);
+        gc.appendChild(det);
+      }
+      host.appendChild(gc);
+    }
+
     // Where to go next. An emergency result shows nothing here on purpose: the
     // only instruction on that screen should be to seek emergency care.
     if (!body.emergency) {

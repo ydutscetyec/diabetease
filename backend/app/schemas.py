@@ -100,6 +100,9 @@ class AssessmentResponse(BaseModel):
     # "should I be tested", which for type 2 is usually the useful question.
     screening_indicated: bool
     screening_reason: str
+    # One published goal, compared with one measured value. Deliberately not a
+    # severity grade: see triage.glycemic_assessment for why there isn't one.
+    glycemic: dict
     threshold_source: str
     model: ModelStatus
     stored: bool

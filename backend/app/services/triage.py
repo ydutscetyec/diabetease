@@ -129,6 +129,121 @@ class TriageResult:
     screening_reason: str = ""
 
 
+# ---------------------------------------------------------------------------
+# Glycemic status.
+#
+# This is NOT a severity classification, and it is named for what it is on
+# purpose. There is no validated scheme that sorts type 2 diabetes into mild,
+# moderate and severe: severity is several separate clinical dimensions, and ADA
+# publishes a glycemic *target*, not graded bands above it. So this reports the
+# one comparison that is published -- measured A1C against the general adult
+# goal -- and then states plainly which dimensions it has not assessed and what
+# each would require. Inventing an "A1C 9% = severe" tier would have been
+# inventing a clinical threshold.
+#
+# The target is also not universal. Recommendation 6.3a says an A1C goal of <7%
+# "is appropriate for many nonpregnant adults", and 6.5 allows less stringent
+# goals with frailty, comorbidity or hypoglycaemia risk, so an individual's goal
+# is set with their clinician and may not be this one.
+# ---------------------------------------------------------------------------
+
+GLYCEMIC_TARGET_PCT = 7.0
+
+GLYCEMIC_SOURCE = (
+    "General glycemic goal for nonpregnant adults: American Diabetes "
+    "Association, Standards of Care in Diabetes—2026, Section 6 (Glycemic "
+    "Goals, Hypoglycemia, and Hyperglycemic Crises; Diabetes Care 49, Suppl 1, "
+    "S132-S149), recommendation 6.3a -- an A1C goal of <7% is appropriate for "
+    "many nonpregnant adults without significant hypoglycemia. Recommendation "
+    "6.5 allows less stringent goals where there is frailty, significant "
+    "comorbidity, or where the harms of treatment outweigh the benefits. "
+    "Diagnostic bands: Section 2, as above. Source checked 25 November 2026."
+)
+
+# Each entry: the dimension, and what collecting it would take. These are the
+# dimensions a severity assessment would need and this form does not gather, so
+# they are reported as not assessed rather than left silent.
+DIMENSIONS_NOT_ASSESSED = [
+    {"dimension": "Kidney involvement",
+     "requires": "eGFR and urine albumin-to-creatinine ratio"},
+    {"dimension": "Cardiovascular risk",
+     "requires": "measured blood pressure and a lipid panel; this form records "
+                 "only whether hypertension has been diagnosed"},
+    {"dimension": "Retinopathy",
+     "requires": "a dilated eye examination"},
+    {"dimension": "Neuropathy",
+     "requires": "a foot and sensory examination"},
+    {"dimension": "Diabetes history",
+     "requires": "duration since diagnosis, current treatment, and any previous "
+                 "complications"},
+    {"dimension": "Acute complications",
+     "requires": "a clinical record of hypoglycaemia or of a hyperglycaemic crisis"},
+]
+
+
+def glycemic_assessment(i: TriageInput) -> dict:
+    """Compare the measured A1C with the published general goal. No score.
+
+    Returns `applicable: False` when there is nothing to compare, which is the
+    common case: the goal in Section 6 is written for people who have diabetes
+    and are being treated for it, so applying it to a screening result that is
+    below the diagnostic threshold would be reading it outside its scope.
+    """
+    not_assessed = [dict(d) for d in DIMENSIONS_NOT_ASSESSED]
+
+    if i.hba1c_pct is None:
+        return {
+            "applicable": False,
+            "reason": "no A1C was supplied, so there is nothing to compare with the goal",
+            "glycemic_status": None,
+            "target_pct": GLYCEMIC_TARGET_PCT,
+            "dimensions_not_assessed": not_assessed,
+            "source": GLYCEMIC_SOURCE,
+            "is_severity_classification": False,
+        }
+
+    if not _hba1c_diagnostic(i) and not _glucose_diagnostic(i):
+        return {
+            "applicable": False,
+            "reason": (
+                "these values are below the diagnostic thresholds, so the treatment "
+                "goal in Section 6 does not apply. The diagnostic band is the "
+                "relevant result here, and a diagnosis needs confirmatory testing "
+                "by a clinician."
+            ),
+            "glycemic_status": None,
+            "target_pct": GLYCEMIC_TARGET_PCT,
+            "dimensions_not_assessed": not_assessed,
+            "source": GLYCEMIC_SOURCE,
+            "is_severity_classification": False,
+        }
+
+    above = float(i.hba1c_pct) >= GLYCEMIC_TARGET_PCT
+    return {
+        "applicable": True,
+        "reason": "",
+        "glycemic_status": "above the general goal" if above else "at or below the general goal",
+        "hba1c_pct": float(i.hba1c_pct),
+        "target_pct": GLYCEMIC_TARGET_PCT,
+        "detail": (
+            f"A1C {float(i.hba1c_pct)}% against a general goal of under "
+            f"{GLYCEMIC_TARGET_PCT}% for many nonpregnant adults. An individual goal "
+            f"is set with a clinician and may be higher or lower than this one."
+        ),
+        "dimensions_not_assessed": not_assessed,
+        "source": GLYCEMIC_SOURCE,
+        # Said in the payload, not just in a comment, because a consumer of this
+        # API could otherwise present two states as mild and severe.
+        "is_severity_classification": False,
+        "not_a_severity_note": (
+            "This is one dimension compared with one published goal. It is not a "
+            "severity grade: no validated scheme sorts type 2 diabetes into mild, "
+            "moderate or severe, and six further dimensions listed here were not "
+            "assessed."
+        ),
+    }
+
+
 def _bmi_cutoff(i: TriageInput) -> float:
     """The overweight cut-off that applies to this person.
 

@@ -10,7 +10,7 @@ from ..database import get_db
 from ..models import AssessmentSession
 from ..schemas import AssessmentRequest, AssessmentResponse
 from ..services import inference
-from ..services.triage import TriageInput, evaluate
+from ..services.triage import TriageInput, evaluate, glycemic_assessment
 
 router = APIRouter(prefix="/api/v1", tags=["assessment"])
 
@@ -25,7 +25,7 @@ def _age_band(age: int) -> str:
 @router.post("/assessments", response_model=AssessmentResponse)
 def create_assessment(payload: AssessmentRequest, db: Session = Depends(get_db)) -> AssessmentResponse:
     settings = get_settings()
-    result = evaluate(TriageInput(
+    triage_input = TriageInput(
         age=payload.age,
         family_history_t2d=payload.family_history_t2d,
         asian_ancestry=payload.asian_ancestry,
@@ -36,7 +36,9 @@ def create_assessment(payload: AssessmentRequest, db: Session = Depends(get_db))
         glucose_test_type=payload.glucose_test_type,
         glucose_mgdl=payload.glucose_mgdl,
         hba1c_pct=payload.hba1c_pct,
-    ))
+    )
+    result = evaluate(triage_input)
+    glycemic = glycemic_assessment(triage_input)
 
     model_status = inference.status()
 
@@ -69,6 +71,7 @@ def create_assessment(payload: AssessmentRequest, db: Session = Depends(get_db))
         reasons=result.reasons,
         screening_indicated=result.screening_indicated,
         screening_reason=result.screening_reason,
+        glycemic=glycemic,
         threshold_source=result.threshold_source,
         model=model_status,
         stored=stored,
