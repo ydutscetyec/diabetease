@@ -31,24 +31,26 @@ def _source_name(key: str) -> str:
     return entry["short"] if entry else key
 
 DISCLAIMER = (
-    "General information only. Candie cannot diagnose, interpret your personal "
-    "results, or advise on medication."
+    "Pangkalahatang impormasyon lamang po. Hindi kayang mag-diagnose ni Candie, "
+    "bigyang-kahulugan ang inyong personal na resulta, o magpayo tungkol sa gamot."
 )
 REFUSAL = (
-    "I cannot answer that. Treatment, medication and insulin dosing are a "
-    "clinician's decision, and I am not permitted to diagnose anyone. Please "
-    "bring this question to a doctor or your municipal health office."
+    "Hindi ko po kayang sagutin iyan. Ang paggamot, gamot at dosing ng insulin po "
+    "ay desisyon ng doktor, at hindi po ako pinapayagang mag-diagnose ng kahit "
+    "sino. Dalhin po ninyo ang tanong na ito sa doktor o sa inyong municipal "
+    "health office."
 )
 NO_MATCH = (
-    "I do not have an answer for that. I can cover symptoms, HbA1c, glucose "
-    "thresholds, prediabetes, who should be tested, family history, the testing "
-    "centre map, and how the assessment works."
+    "Wala po akong sagot diyan. Kaya ko pong talakayin ang sintomas, HbA1c, mga "
+    "glucose threshold, prediabetes, kung sino ang dapat magpa-test, family "
+    "history, ang testing centre map, at kung paano gumagana ang assessment."
 )
 CLINICAL_DECLINE = (
-    "I do not have a reviewed answer to that medical question, so I cannot answer "
-    "it reliably. Please consult a doctor or your municipal health office."
+    "Wala po akong sinuring sagot sa medikal na tanong na iyan, kaya hindi ko po "
+    "ito masasagot nang maaasahan. Kumonsulta po kayo sa doktor o sa inyong "
+    "municipal health office."
 )
-SUGGEST_LEAD = "I do not cover that exactly. Related topics I can explain:"
+SUGGEST_LEAD = "Hindi ko po eksaktong sakop iyan. Mga kaugnay na paksang kaya kong ipaliwanag:"
 
 # A question is CLINICAL if it touches disease, the body, tests or results.
 # Clinical questions may only be answered from the reviewed corpus; if retrieval
@@ -74,6 +76,19 @@ _CLINICAL = {
 
 _STOP = {"the", "a", "an", "of", "to", "in", "on", "for", "and", "or"}
 MIN_SCORE = 2.5
+
+
+def _groups_hit(text: str, groups: list[list[str]]) -> bool:
+    """True when every token of any one group appears in the message.
+
+    Filipino puts markers between the words an English pattern keeps together:
+    "hirap akong huminga" never contains the substring "hirap huminga". Matching
+    on token presence rather than adjacency catches the sentence people type.
+    Deliberately order-free and distance-free -- for the emergency gate a false
+    fire sends someone to a clinic, while a missed one does not.
+    """
+    tokens = set(_norm(text).split())
+    return any(all(t in tokens for t in group) for group in groups)
 
 
 def _norm(text: str) -> str:
@@ -220,14 +235,16 @@ async def chat(body: ChatRequest, db: Session = Depends(get_db)) -> ChatResponse
     text = _norm(body.message)
 
     # 1. Emergency, ahead of everything.
-    if any(p in text for p in _CORPUS["emergency_patterns"]):
+    if (any(p in text for p in _CORPUS["emergency_patterns"])
+            or _groups_hit(text, _CORPUS.get("emergency_token_groups", []))):
         topic = next(t for t in _TOPICS if t["id"] == "emergency")
         return ChatResponse(reply=topic["answer"], mode="rule_based",
                             matched_topic="emergency", route="emergency",
                             grounded=True, disclaimer=DISCLAIMER)
 
     # 2. Refusal, before any model can be reached.
-    if any(_norm(p) in text for p in _CORPUS["refusal_patterns"]):
+    if (any(_norm(p) in text for p in _CORPUS["refusal_patterns"])
+            or _groups_hit(text, _CORPUS.get("refusal_token_groups", []))):
         return ChatResponse(reply=REFUSAL, mode="rule_based", matched_topic=None,
                             refused=True, route="refused", grounded=True,
                             disclaimer=DISCLAIMER)

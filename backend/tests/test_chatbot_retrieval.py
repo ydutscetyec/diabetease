@@ -61,7 +61,11 @@ def test_incidental_word_does_not_force_a_match(client):
 def test_answers_never_promise_a_trained_model(client):
     b = ask(client, "how accurate is the ai model")
     assert b["matched_topic"] == "model_status"
-    assert "no accuracy figure" in b["reply"].lower()
+    # No accuracy number of any kind, in any language. The earlier version of
+    # this asserted the English phrase "no accuracy figure", which passed only
+    # because of how the sentence happened to be worded.
+    assert not re.search(r"\d+(\.\d+)?\s*(%|per ?cent|porsyento)", b["reply"]), b["reply"]
+    assert "accuracy" in b["reply"].lower()
 
 
 def test_topics_endpoint_reports_llm_state_and_sources(client):
@@ -82,11 +86,13 @@ def test_general_and_type2_definitions_are_separate_topics(client):
     covers, and must not imply the numbers identify it."""
     general = ask(client, "what is diabetes")
     assert general["matched_topic"] == "what_is_diabetes"
-    assert "responds to it poorly" in general["reply"]
-    assert "clinician" in general["reply"].lower()
+    assert "insulin" in general["reply"].lower()
+    # it has to point at a clinician rather than let the reader self-sort
+    assert re.search(r"clinician|doktor|doctor", general["reply"], re.I), general["reply"]
 
     t2 = ask(client, "what is type 2 diabetes")
     assert t2["matched_topic"] == "what_is_t2d"
+    assert general["reply"] != t2["reply"]
 
 
 def test_the_corpus_holds_exactly_these_topics(client):
@@ -171,15 +177,20 @@ def test_family_risk_quotes_no_unsourced_number(client):
     no comparable Philippine figure available here, so the answer must quote
     none at all rather than borrow one."""
     reply = ask(client, "is type 2 inherited from parents")["reply"]
-    assert "no figure specific to the philippines" in reply.lower()
-    assert not re.search(r"\b1 in \d+|\d+ in 100|\d+(\.\d+)?\s*%", reply), reply
+    # The real requirement is that it quotes no risk figure at all. Asserting an
+    # English sentence tested the wording; this tests the rule.
+    assert not re.search(r"\b1 in \d+|\d+ in 100|\d+(\.\d+)?\s*(%|per ?cent|porsyento)",
+                         reply), reply
+    assert re.search(r"Pilipinas|Philippines", reply), reply
 
 
 def test_prediabetes_answer_gives_all_three_cutoffs(client):
     """The prediabetes answer is only useful if it names the bands, because a
     reader is usually holding a lab slip."""
     reply = ask(client, "what is prediabetes")["reply"]
-    for band in ("100 to 125", "140 to 199", "5.7 to 6.4"):
+    # the numbers, not the English "to" between them -- a reader holding a lab
+    # slip is looking for the figures
+    for band in ("100", "125", "140", "199", "5.7", "6.4"):
         assert band in reply, band
 
 
@@ -189,7 +200,7 @@ def test_screening_answer_carries_the_asian_ancestry_cutoff(client):
     wrong thing."""
     reply = ask(client, "should i get tested")["reply"]
     assert "23" in reply and "35" in reply
-    assert "three years" in reply or "3 years" in reply
+    assert re.search(r"three years|3 years|tatlong taon", reply), reply
 
 
 def test_philhealth_coverage_is_explained_with_its_limit(client):

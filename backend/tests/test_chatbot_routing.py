@@ -102,7 +102,9 @@ def test_without_a_model_a_near_miss_offers_related_topics(client):
     b = ask(client, "tell me something about the map records")
     assert b["route"] in ("suggestions", "grounded")
     if b["route"] == "suggestions":
-        assert "Related topics" in b["reply"]
+        # against the constant, so rewording the lead does not fail the test
+        from app.routers.chatbot import SUGGEST_LEAD
+        assert SUGGEST_LEAD in b["reply"]
 
 
 def test_without_a_model_non_clinical_misses_do_not_claim_an_answer(client):
