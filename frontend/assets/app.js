@@ -88,6 +88,10 @@
       }, function (err) { clearTimeout(timer); throw err; });
     },
     describe: function (err) {
+      if (err && err.displayFailure) {
+        return "The result came back, but this page could not display it. That is a "
+             + "fault in the page, not in your answers or your connection.";
+      }
       if (err && (err.name === "AbortError" || err.name === "TimeoutError")) {
         return "The server took too long to answer. It may be starting up after being "
              + "idle. Try again in a few seconds — nothing you entered was lost.";
@@ -2236,6 +2240,19 @@ function buildNav() {
     var host = $("resultBody"); clear(host);
     var detail = Api.describe(err);
     var n = note("warn", "No result could be produced", detail);
+    // The cause, in small print. Without it every failure looks the same in a
+    // screenshot, and the last two were diagnosed by guesswork.
+    if (err) {
+      try { console.error("[DiabetEASE] assessment failed:", err); } catch (e) { }
+      var bits = [];
+      if (err.status) bits.push("HTTP " + err.status);
+      if (err.name && err.name !== "Error") bits.push(err.name);
+      if (err.message) bits.push(err.message);
+      if (bits.length) {
+        var tech = el("p", "hint", "Technical detail: " + bits.join(" · "));
+        n.appendChild(tech);
+      }
+    }
     // Api.describe already reassures on the connection failures. Repeating it
     // here printed "nothing you entered was lost" twice in the same box.
     if (detail.indexOf("nothing you entered was lost") < 0) {
@@ -2272,16 +2289,26 @@ function buildNav() {
                       { method: "POST", body: JSON.stringify(data) }, 45000);
     })
       .then(function (body) {
-        Store.lastResult = body;
-        Store.lastInputs = data;
-        Store.history.push({
-          at: stamp(), tier: body.tier, headline: body.headline,
-          tagClass: body.emergency ? "tag-bad" : (["urgent", "followup"].indexOf(body.tier) >= 0 ? "tag-warn" : "tag-ok"),
-          labs: [data.glucose_mgdl !== null ? "glucose" : null, data.hba1c_pct !== null ? "HbA1c" : null,
-                 (data.risk_factors || []).length ? "risk factors" : null].filter(Boolean).join(", ") || "none",
-          model: body.model.available ? body.model.version : "not trained"
-        });
-        renderResult(body);
+        // Everything below is local work on a reply that already arrived.
+        // It used to sit in the same chain as the request, so a TypeError
+        // in here surfaced as "the connection dropped" -- the two failures
+        // were indistinguishable on screen and in a screenshot.
+        try {
+          Store.lastResult = body;
+          Store.lastInputs = data;
+          var m = body.model || {};
+          Store.history.push({
+            at: stamp(), tier: body.tier, headline: body.headline,
+            tagClass: body.emergency ? "tag-bad" : (["urgent", "followup"].indexOf(body.tier) >= 0 ? "tag-warn" : "tag-ok"),
+            labs: [data.glucose_mgdl !== null ? "glucose" : null, data.hba1c_pct !== null ? "HbA1c" : null,
+                   (data.risk_factors || []).length ? "risk factors" : null].filter(Boolean).join(", ") || "none",
+            model: m.available ? m.version : "not trained"
+          });
+          renderResult(body);
+        } catch (e) {
+          e.displayFailure = true;          // the reply arrived; we mishandled it
+          throw e;
+        }
         location.hash = "#results";
       })
       .catch(function (err) {
@@ -2289,7 +2316,7 @@ function buildNav() {
         location.hash = "#results";
         // The pill was last set at page load; if the call just failed it is
         // lying. Re-check so the header agrees with what the page says.
-        if (!err || !err.status) pingHealth();
+        if (!err || (!err.status && !err.displayFailure)) pingHealth();
       })
       .then(function () {
         btn.disabled = false; $("backBtn").disabled = step === 1;

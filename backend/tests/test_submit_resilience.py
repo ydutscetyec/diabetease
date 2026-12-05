@@ -107,7 +107,50 @@ def test_a_timeout_is_not_described_as_the_server_being_down():
 
 def test_the_reassurance_is_not_printed_twice():
     """Both the describe() text and the error panel carried it."""
-    render = JS[JS.index("function renderResultError"):][:700]
+    render = JS[JS.index("function renderResultError"):][:1400]
     assert 'indexOf("nothing you entered was lost")' in render, (
         "the panel must not repeat what describe() already said"
     )
+
+
+def test_a_display_failure_is_not_reported_as_a_network_failure():
+    """Everything after the reply arrives -- history, rendering -- used to sit
+    in the same promise chain as the request, so a TypeError in rendering
+    surfaced as "the connection dropped". Two screenshots were diagnosed by
+    guesswork because of it."""
+    body = _submit()
+    # the assignment specifically: the word also appears in the catch below,
+    # so a looser check passed with the marking removed
+    assert re.search(r"\.displayFailure\s*=\s*true", body), (
+        "render errors are not marked, so they are indistinguishable again"
+    )
+    assert "try {" in body and "catch (e)" in body, (
+        "the local work after the reply must be wrapped separately"
+    )
+    describe = _describe()
+    assert "displayFailure" in describe, "describe() does not know about the case"
+    assert "could not display it" in describe
+
+
+def test_a_display_failure_does_not_blame_the_connection_pill():
+    """The server answered. Re-pinging health and flipping to offline would
+    tell the reader the opposite of what happened."""
+    catch = JS[JS.index("renderResultError(err);"):][:400]
+    assert "!err.displayFailure" in catch, (
+        "a rendering bug would mark the backend offline"
+    )
+
+
+def test_the_panel_shows_the_underlying_error():
+    """Without this, every failure looks identical in a screenshot."""
+    render = JS[JS.index("function renderResultError"):][:1400]
+    assert "Technical detail" in render
+    assert "err.name" in render and "err.message" in render
+    assert "console.error" in render, "nothing lands in the console for a developer"
+
+
+def test_the_model_field_is_read_defensively():
+    """body.model.available threw if the field were ever absent, and the
+    thrown TypeError was then reported as a connection problem."""
+    body = _submit()
+    assert "body.model || {}" in body, "an absent model field would throw"
