@@ -257,6 +257,12 @@
 }
 
 *,*::before,*::after{box-sizing:inherit}
+/* The UA rule for [hidden] is display:none at specificity (0,0,0), so any
+   author rule that sets display beats it -- .btn{display:inline-flex} was
+   keeping every hidden button on screen, including "Sign out" while signed
+   out. !important is the standard fix: the attribute is a statement that the
+   element is not rendered, and nothing should outrank it. */
+[hidden]{display:none !important}
 html{-webkit-text-size-adjust:100%}
 body{
   margin:0; background:var(--bg); color:var(--text);
@@ -2146,4 +2152,60 @@ h1, h2, h3 { color: var(--text); }
     border-radius: 16px 16px 0 0;
     max-height: 88vh; height: 72vh;
   }
+}
+/* ------------------------------------------------------------ auth screen
+   A single centred column, as in the reference: brand, headline, fields,
+   one primary action, the guest route, then the mode switch. Every colour
+   is a token, so it follows all five palettes and both themes. */
+.auth-screen{display:flex; justify-content:center; padding:var(--s-5) 0 var(--s-7)}
+.auth-card{width:100%; max-width:420px; background:var(--card); border:1px solid var(--line);
+  border-radius:var(--r-lg); box-shadow:var(--sh-1); padding:var(--s-7)}
+.auth-brand{display:flex; align-items:center; justify-content:center; gap:var(--s-3);
+  font-family:var(--font-head); font-weight:700; color:var(--head); margin-bottom:var(--s-6)}
+.auth-brand img{border-radius:var(--r-pill)}
+.auth-head{text-align:center; margin-bottom:var(--s-7)}
+.auth-head h1{font-size:1.65rem; margin:0 0 var(--s-3)}
+.auth-head p{color:var(--text-2); margin:0; font-size:.93rem; line-height:1.55}
+.auth-card .field{margin-bottom:var(--s-5)}
+.auth-card .field:last-of-type{margin-bottom:var(--s-4)}
+
+/* The eye toggle sits inside the input, so the input needs room for it. */
+.pw-wrap{position:relative; display:block}
+.pw-wrap input{width:100%; padding-right:var(--s-8)}
+.pw-toggle{position:absolute; top:50%; right:var(--s-3); transform:translateY(-50%);
+  display:inline-flex; align-items:center; justify-content:center;
+  width:30px; height:30px; padding:0; border:0; border-radius:var(--r-sm);
+  background:transparent; color:var(--text-2); cursor:pointer}
+.pw-toggle:hover{color:var(--text); background:var(--green-wash)}
+.pw-toggle:focus-visible{outline:2px solid var(--focus); outline-offset:1px}
+.pw-toggle[aria-pressed="true"]{color:var(--green-ink)}
+
+/* The reference has a "Remember me" box. The token deliberately lives in
+   sessionStorage so it dies with the tab -- these screens get used on shared
+   barangay health centre computers -- so the row states that instead of
+   offering a switch that would undo it. */
+.auth-remember{display:flex; align-items:flex-start; gap:var(--s-3);
+  font-size:.82rem; color:var(--text-2); margin:0 0 var(--s-6); line-height:1.5}
+.auth-remember svg{flex:none; margin-top:var(--s-1)}
+
+.btn-block{width:100%; justify-content:center}
+.auth-card .btn-block + .btn-block{margin-top:var(--s-4)}
+.auth-card form + .btn-block{margin-top:var(--s-5)}
+.auth-guestnote{text-align:center; font-size:.82rem; color:var(--text-2);
+  margin:var(--s-4) 0 0; line-height:1.5}
+.auth-foot{text-align:center; font-size:.88rem; color:var(--text-2);
+  margin:var(--s-7) 0 0; padding-top:var(--s-6); border-top:1px solid var(--line)}
+#authStatus:empty{display:none}
+#authStatus{margin:var(--s-5) 0 0; font-size:.88rem; text-align:center}
+
+/* A button that reads as a link: the mode switch and similar inline actions. */
+.linkbtn{border:0; background:none; padding:0; font:inherit; cursor:pointer;
+  color:var(--green-ink); font-weight:600; text-decoration:underline;
+  text-underline-offset:2px; border-radius:var(--r-sm)}
+.linkbtn:hover{color:var(--head)}
+.linkbtn:focus-visible{outline:2px solid var(--focus); outline-offset:2px}
+
+@media (max-width:520px){
+  .auth-card{padding:var(--s-6) var(--s-5); border:0; box-shadow:none; background:transparent}
+  .auth-head h1{font-size:1.45rem}
 }

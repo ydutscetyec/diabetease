@@ -1501,15 +1501,21 @@ function buildNav() {
   function setAuthMode(mode) {
     authMode = mode;
     var isReg = mode === "register";
-    $("tabLogin").setAttribute("aria-pressed", String(!isReg));
-    $("tabRegister").setAttribute("aria-pressed", String(isReg));
-    $("authTitle").textContent = isReg ? "Create account" : "Sign in";
-    $("authSubmit").textContent = isReg ? "Create account" : "Sign in";
+    $("authTitle").textContent = isReg ? "Create an account" : "Welcome back";
+    $("authSubmit").textContent = isReg ? "Sign up" : "Sign in";
     $("authNameField").hidden = !isReg;
     $("authPass").setAttribute("autocomplete", isReg ? "new-password" : "current-password");
     $("authPassHint").textContent = isReg
       ? "At least 10 characters. Length matters more than symbols."
       : "At least 10 characters.";
+    // The mode switch lives in the footer line now, as in the reference, so
+    // it has to carry the label for the mode you are NOT in.
+    $("authFoot").innerHTML = isReg
+      ? 'Already have an account? <button type="button" class="linkbtn" id="authSwitch">Sign in</button>'
+      : 'Don\'t have an account yet? <button type="button" class="linkbtn" id="authSwitch">Sign up</button>';
+    $("authSwitch").addEventListener("click", function () {
+      setAuthMode(authMode === "register" ? "login" : "register");
+    });
     $("authStatus").textContent = "";
   }
 
@@ -1521,12 +1527,21 @@ function buildNav() {
     } else {
       $("authSubmit").disabled = false;
     }
-    if (Auth.token) {
+    var signedIn = !!Auth.token;
+    if (signedIn) {
+      $("authTitle").textContent = "Your account";
       $("authLead").textContent = "Signed in as " + Auth.username + " (" + Auth.role + ").";
       st.textContent = "";
     } else {
       $("authLead").textContent = "Accounts are optional. The assessment works without one.";
     }
+    // Signed in, the form and the guest route are noise; the sign-out button
+    // and the account tools are what the page is for.
+    $("authForm").hidden = signedIn;
+    $("signOutBtn").hidden = !signedIn;
+    $("guestBtn").hidden = signedIn;
+    $("guestNote").hidden = signedIn;
+    $("authFoot").hidden = signedIn;
     if (Auth.role === "admin") loadAccounts();
   };
 
@@ -2669,8 +2684,20 @@ function buildNav() {
 
     /* account */
     $("authBtn").addEventListener("click", function () { location.hash = "#account"; });
-    $("tabLogin").addEventListener("click", function () { setAuthMode("login"); });
-    $("tabRegister").addEventListener("click", function () { setAuthMode("register"); });
+
+    $("pwToggle").addEventListener("click", function () {
+      var f = $("authPass"), shown = f.type === "text";
+      f.type = shown ? "password" : "text";
+      this.setAttribute("aria-pressed", String(!shown));
+      var label = shown ? "Show password" : "Hide password";
+      this.setAttribute("aria-label", label);
+      this.title = label;
+      f.focus();
+    });
+
+    // The guest route is the honest default: nothing on this site needs an
+    // account except the staff tools.
+    $("guestBtn").addEventListener("click", function () { location.hash = "#dashboard"; });
     setAuthMode("login");
 
     $("authForm").addEventListener("submit", function (e) {
