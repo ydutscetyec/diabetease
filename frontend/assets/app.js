@@ -405,6 +405,7 @@ function buildNav() {
       today.textContent = new Date().toLocaleDateString([],
         { weekday: "long", day: "numeric", month: "long" }).toUpperCase();
     }
+    renderDashTopics();
     var host = $("dashStats");
     clear(host);
     host.appendChild(statCard("Model status", "Loading…", "", "tone-peach", true));
@@ -2825,6 +2826,59 @@ function buildNav() {
     $("askCandie").addEventListener("click", function () {
       Chat.toggle(true);
     });
+
+    // Find band: hand the municipality to the centres filter and go there,
+    // rather than building a second, divergent search.
+    $("findForm").addEventListener("submit", function (e) {
+      e.preventDefault();
+      var m = $("findMuni").value;
+      if (m) { $("fMuni").value = m; }
+      location.hash = "#centers";
+      renderFacilities();
+    });
+
+    // Reviewed-answer cards. Each one asks Candie its question, so what the
+    // reader gets is the corpus answer with its source, not a copy of it that
+    // could drift.
+    $("dashTopics").addEventListener("click", function (e) {
+      var card = e.target.closest("[data-ask]");
+      if (!card) return;
+      Chat.toggle(true);
+      Chat.send(card.getAttribute("data-ask"));
+    });
+  }
+
+  // Questions, not answers: the answer comes from the reviewed corpus at the
+  // moment it is asked. test_landing_sections.py checks each one still routes
+  // to the topic named here.
+  var DASH_TOPICS = [
+    { q: "Ano ang mga sintomas ng diabetes?", topic: "symptoms",
+      blurb: "The early signs, and why none of them is proof on its own." },
+    { q: "Kailangan ko bang magpa-test?", topic: "screening_criteria",
+      blurb: "Who the ADA says should be tested, and the BMI cut-off for this population." },
+    { q: "Saklaw ba ng PhilHealth ang test?", topic: "philhealth",
+      blurb: "What the YAKAP primary care package covers, and how to register." }
+  ];
+
+  function renderDashTopics() {
+    var host = $("dashTopics");
+    if (!host) return;
+    clear(host);
+    DASH_TOPICS.forEach(function (t) {
+      var card = document.createElement("button");
+      card.type = "button";
+      card.className = "card topic-card";
+      card.setAttribute("data-ask", t.q);
+      var h = document.createElement("h3");
+      h.textContent = t.q;
+      var p = document.createElement("p");
+      p.textContent = t.blurb;
+      var tag = document.createElement("span");
+      tag.className = "topic-cue";
+      tag.textContent = "Ask Candie";
+      card.appendChild(h); card.appendChild(p); card.appendChild(tag);
+      host.appendChild(card);
+    });
   }
 
   function pingHealth() {
@@ -2850,7 +2904,8 @@ function buildNav() {
     return Api.call("/api/v1/municipalities").then(function (body) {
       Store.municipalities = body.items;
       var names = body.items.map(function (m) { return m.name; });
-      [["muni", "Prefer not to say"], ["fMuni", "All municipalities"], ["nfMuni", null]].forEach(function (cfg) {
+      [["muni", "Prefer not to say"], ["fMuni", "All municipalities"],
+       ["findMuni", "Choose a municipality"], ["nfMuni", null]].forEach(function (cfg) {
         var s = $(cfg[0]);
         clear(s);
         if (cfg[1]) s.appendChild(new Option(cfg[1], ""));
@@ -2862,6 +2917,7 @@ function buildNav() {
         if (names.indexOf(pre) >= 0) {
           $("muni").value = pre;
           $("fMuni").value = pre;
+          $("findMuni").value = pre;
         }
       }
       buildLocator();

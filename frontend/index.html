@@ -199,6 +199,21 @@
       <span class="welcome-deco deco-b" aria-hidden="true"></span>
     </section>
 
+    <!-- Find band. The reference puts a doctor search here; DiabetEASE has
+         verified facility records, so this searches those. -->
+    <section class="findband">
+      <div class="findband-copy">
+        <h2>Find a testing centre near you</h2>
+        <p>Pick your municipality to see the facilities on record, each with the
+          source and date it was last checked.</p>
+      </div>
+      <form class="findband-form" id="findForm">
+        <label class="sr-only" for="findMuni">Municipality</label>
+        <select id="findMuni"></select>
+        <button class="btn btn-primary" type="submit">Show centres</button>
+      </form>
+    </section>
+
           <!-- NEW: Dashboard Onboarding / Quick Start Guide -->
       <div class="section-label">
         <div>
@@ -308,6 +323,88 @@
       </div>
       <div id="dashMuniChart"></div>
     </div>
+
+    <!-- The reference's "Insurance and Billing Assistance" band. The content
+         here is the PhilHealth entry from the reviewed corpus, unchanged. -->
+    <section class="promo">
+      <div class="promo-copy">
+        <p class="eyebrow">COST OF TESTING</p>
+        <h2>PhilHealth YAKAP covers the blood tests</h2>
+        <p>The primary care package — YAKAP now, Konsulta before 2025 — covers a
+          check-up and laboratory tests including fasting blood sugar, glucose
+          tolerance test and HbA1c, when a doctor at your registered provider
+          orders them. Register with an accredited provider; ask your municipal
+          health office how.</p>
+        <a class="btn btn-light btn-sm" href="#learn">Read the full answer</a>
+      </div>
+    </section>
+
+    <!-- "Compassionate Care, Advanced Medicine" in the reference: numbered
+         steps. These are the real three stages of the assessment. -->
+    <div class="section-label">
+      <div>
+        <h2>How the check-in works</h2>
+        <p>Three stages, about a minute, no account needed.</p>
+      </div>
+    </div>
+    <div class="grid g3 howsteps">
+      <div class="card howstep">
+        <span class="howstep-n">1</span>
+        <h3>You answer five short steps</h3>
+        <p>Age and municipality, family history, symptoms, any laboratory result
+          you already have, then a review before anything is worked out. Leave
+          blank what you do not know — it is treated as unknown, not normal.</p>
+      </div>
+      <div class="card howstep">
+        <span class="howstep-n">2</span>
+        <h3>Your answers meet published thresholds</h3>
+        <p>They are compared against the diagnostic and screening criteria in the
+          ADA Standards of Care. No model, no score, no probability — the
+          comparison is a rule anyone can look up and check.</p>
+      </div>
+      <div class="card howstep">
+        <span class="howstep-n">3</span>
+        <h3>You get a next step, not a verdict</h3>
+        <p>One of five outcomes, from "nothing crossed a threshold" to
+          "seek care now". Candie can explain any of it. A diagnosis is a
+          doctor's to make, and this never makes one.</p>
+      </div>
+    </div>
+
+    <!-- "Personalized Doctor Recommendations" in the reference is a checklist.
+         Ours says plainly what the system is and is not, which is the thing a
+         screening tool most owes its user. -->
+    <div class="grid g2 claims">
+      <div class="card">
+        <div class="card-head"><h2>What this does</h2></div>
+        <ul class="ticks">
+          <li>Compares your answers with published ADA thresholds</li>
+          <li>Maps testing centres across ten municipalities, each record carrying its source and date</li>
+          <li>Answers questions from a reviewed corpus, in Taglish or English</li>
+          <li>Runs without an account, and stores nothing unless you are asked and agree</li>
+        </ul>
+      </div>
+      <div class="card">
+        <div class="card-head"><h2>What it does not do</h2></div>
+        <ul class="crosses">
+          <li>Diagnose, or tell you whether you have diabetes</li>
+          <li>Give a risk score, percentage or probability</li>
+          <li>Predict how severe anything will become — that needs data the study does not have</li>
+          <li>Advise on treatment, medication or insulin dosing</li>
+        </ul>
+      </div>
+    </div>
+
+    <!-- The reference ends on a blog grid. There is no blog; there are 31
+         reviewed, ADA-sourced answers, which is the real version of it. -->
+    <div class="section-label">
+      <div>
+        <h2>Reviewed answers</h2>
+        <p>Written by the research team against a named source. Candie answers from these.</p>
+      </div>
+      <a class="textlink" href="#learn">See all topics</a>
+    </div>
+    <div class="grid g3" id="dashTopics"></div>
   </section>
 
   <!-- ========================================================= guide -->
@@ -924,6 +1021,52 @@
   </section>
 
   </main>
+
+  <!-- Site footer, as in the reference. Every link goes somewhere real and
+       every claim here is one the project can stand behind. -->
+  <footer class="sitefoot">
+    <div class="sitefoot-grid">
+      <div class="sitefoot-brand">
+        <img src="/assets/candie-avatar.png" alt="" width="34" height="34">
+        <strong>DiabetEASE</strong>
+        <p>A Type&nbsp;2 diabetes screening, testing centre mapping and
+          decision-support study for ten municipalities in South Cotabato.</p>
+      </div>
+      <nav aria-label="Check your risk">
+        <h2>Check</h2>
+        <ul>
+          <li><a href="#assess">Risk assessment</a></li>
+          <li><a href="#parameters">Health parameters</a></li>
+          <li><a href="#reports">Reports and history</a></li>
+        </ul>
+      </nav>
+      <nav aria-label="Find care">
+        <h2>Find care</h2>
+        <ul>
+          <li><a href="#centers">Testing centre map</a></li>
+          <li><a href="#learn">Educational resources</a></li>
+          <li><a href="#guide">User guide</a></li>
+        </ul>
+      </nav>
+      <nav aria-label="About the study">
+        <h2>The study</h2>
+        <ul>
+          <li><a href="#research">Research and evaluation</a></li>
+          <li><a href="#forecast">Risk forecasting status</a></li>
+          <li><a href="#settings">Settings and data</a></li>
+        </ul>
+      </nav>
+    </div>
+    <div class="sitefoot-base">
+      <p><strong>Not a medical device.</strong> DiabetEASE does not diagnose and
+        is not clinically validated. No university, government agency or medical
+        body endorses it. In an emergency, go to the nearest emergency department
+        or call 911.</p>
+      <p>A senior high school research project at Libertad National High School,
+        Surallah, South Cotabato. Thresholds from the ADA Standards of Care in
+        Diabetes&nbsp;2026. Personal data handled under the Data Privacy Act of 2012.</p>
+    </div>
+  </footer>
 </div>
 
 <!-- =========================================================== chat -->

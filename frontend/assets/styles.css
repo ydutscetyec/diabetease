@@ -2209,3 +2209,98 @@ h1, h2, h3 { color: var(--text); }
   .auth-card{padding:var(--s-6) var(--s-5); border:0; box-shadow:none; background:transparent}
   .auth-head h1{font-size:1.45rem}
 }
+
+/* ------------------------------------------------- landing sections
+   Section rhythm taken from the reference layout: a search band, a
+   promotional band, numbered steps, a two-column claim list, and a footer.
+   Colours are tokens throughout so all five palettes carry. */
+
+/* Find band: the reference's doctor search, pointed at facility records. */
+.findband{display:flex; flex-wrap:wrap; align-items:center; gap:var(--s-6);
+  justify-content:space-between; padding:var(--s-7);
+  border:1px solid var(--line); border-radius:var(--r-lg); background:var(--green-wash)}
+.findband-copy{flex:1 1 280px; min-width:0}
+.findband-copy h2{margin:0 0 var(--s-3); font-size:1.2rem}
+.findband-copy p{margin:0; color:var(--text-2); font-size:.9rem; max-width:52ch}
+.findband-form{display:flex; flex-wrap:wrap; gap:var(--s-4); align-items:center}
+.findband-form select{min-width:200px}
+
+/* Promo band: the reference's insurance strip. */
+.promo{padding:var(--s-8) var(--s-7); border-radius:var(--r-lg);
+  background:var(--green); color:var(--on-primary)}
+.promo-copy{max-width:66ch}
+.promo-copy h2{margin:0 0 var(--s-4); color:var(--on-primary)}
+.promo-copy p{margin:0 0 var(--s-5); color:var(--on-primary); opacity:.92; line-height:1.6}
+/* There is no base .eyebrow rule in this stylesheet -- eyebrows elsewhere
+   render as plain paragraphs. Scoped here rather than adding a global one,
+   which would restyle every existing pagehead at the same time. */
+.promo .eyebrow{color:var(--on-primary); opacity:.8; font-size:.71rem;
+  font-weight:700; letter-spacing:.14em; margin:0 0 var(--s-4)}
+
+/* Visible to screen readers only. Missing from the stylesheet until now. */
+.sr-only{position:absolute; width:1px; height:1px; margin:-1px; padding:0;
+  overflow:hidden; clip-path:inset(50%); white-space:nowrap; border:0}
+
+/* Numbered steps. Named howstep, not step: .step is the assessment wizard's
+   own class and carries display:none, so these cards never rendered. */
+/* The badge sits in the flow, not absolutely. Positioned, it landed on top
+   of the heading, because the card's own padding puts both in the same spot. */
+.howstep-n{display:inline-grid; place-content:center; width:30px; height:30px;
+  margin-bottom:var(--s-5);
+  border-radius:var(--r-pill); background:var(--green); color:var(--on-primary);
+  font-family:var(--font-head); font-weight:700; font-size:.92rem}
+.howstep h3{margin:0 0 var(--s-3)}
+.howstep p{margin:0; color:var(--text-2); font-size:.9rem; line-height:1.6}
+
+/* Claim lists: what it does, what it does not. */
+.ticks,.crosses{list-style:none; margin:0; padding:0}
+.ticks li,.crosses li{position:relative; padding-left:var(--s-7);
+  margin-bottom:var(--s-4); font-size:.9rem; line-height:1.55; color:var(--text-2)}
+.ticks li:last-child,.crosses li:last-child{margin-bottom:0}
+.ticks li::before,.crosses li::before{position:absolute; left:0; top:0;
+  display:inline-grid; place-content:center; width:19px; height:19px;
+  border-radius:var(--r-pill); font-size:.72rem; font-weight:700}
+.ticks li::before{content:"✓"; background:var(--ok-bg); color:var(--ok-ink)}
+.crosses li::before{content:"✕"; background:var(--danger-bg); color:var(--danger-ink)}
+
+/* Footer. */
+.sitefoot{border-top:1px solid var(--line); background:var(--card);
+  padding:var(--s-8) var(--s-7) var(--s-7)}
+.sitefoot-grid{display:grid; gap:var(--s-7); max-width:1100px; margin:0 auto;
+  grid-template-columns:1.6fr 1fr 1fr 1fr}
+.sitefoot-brand strong{display:block; font-family:var(--font-head);
+  color:var(--head); margin:var(--s-3) 0 var(--s-4)}
+.sitefoot-brand p{margin:0; font-size:.86rem; color:var(--text-2); line-height:1.6; max-width:40ch}
+.sitefoot h2{font-size:.78rem; letter-spacing:.06em; text-transform:uppercase;
+  color:var(--text-2); margin:0 0 var(--s-5)}
+.sitefoot ul{list-style:none; margin:0; padding:0}
+.sitefoot li{margin-bottom:var(--s-4)}
+.sitefoot a{color:var(--text); text-decoration:none; font-size:.88rem}
+.sitefoot a:hover{color:var(--green-ink); text-decoration:underline}
+.sitefoot a:focus-visible{outline:2px solid var(--focus); outline-offset:2px}
+.sitefoot-base{max-width:1100px; margin:var(--s-8) auto 0; padding-top:var(--s-6);
+  border-top:1px solid var(--line)}
+.sitefoot-base p{margin:0 0 var(--s-4); font-size:.82rem; color:var(--text-2); line-height:1.6}
+.sitefoot-base p:last-child{margin-bottom:0}
+
+@media (max-width:900px){
+  .sitefoot-grid{grid-template-columns:1fr 1fr}
+}
+@media (max-width:560px){
+  .findband,.promo{padding:var(--s-6)}
+  .findband-form{width:100%}
+  .findband-form select,.findband-form .btn{width:100%}
+  .sitefoot-grid{grid-template-columns:1fr}
+}
+
+/* Reviewed-answer cards. Buttons, not links: they ask Candie the question
+   rather than navigating, so the reader gets the sourced answer itself. */
+.topic-card{display:block; width:100%; text-align:left; cursor:pointer;
+  font:inherit; color:inherit}
+.topic-card h3{margin:0 0 var(--s-3); font-size:1rem}
+.topic-card p{margin:0 0 var(--s-5); color:var(--text-2); font-size:.88rem; line-height:1.55}
+.topic-card:hover{border-color:var(--line-strong)}
+.topic-card:focus-visible{outline:2px solid var(--focus); outline-offset:2px}
+.topic-cue{display:inline-flex; align-items:center; gap:var(--s-3);
+  font-size:.8rem; font-weight:600; color:var(--green-ink)}
+.topic-cue::after{content:"→"}
