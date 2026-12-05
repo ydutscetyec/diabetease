@@ -241,3 +241,74 @@ def test_every_corpus_answer_is_speakable():
             if token in spoken:
                 bad.append(f"{t['id']}: {token}")
     assert not bad, bad
+
+
+# ------------------------------------------------- fallback tiers
+
+SPANISH_ONLY = [
+    V("Microsoft David - English (United States)", "en-US"),
+    V("Microsoft Zira - English (United States)", "en-US"),
+    V("Microsoft Helena - Spanish (Spain)", "es-ES"),
+    V("Microsoft Sabina - Spanish (Mexico)", "es-MX"),
+]
+PH_AND_SPANISH = [
+    V("Microsoft Zira - English (United States)", "en-US"),
+    V("Microsoft Helena - Spanish (Spain)", "es-ES"),
+    V("Microsoft Rosa - English (Philippines)", "en-PH"),
+]
+ALL_FOUR = [
+    V("Microsoft Zira - English (United States)", "en-US"),
+    V("Microsoft Helena - Spanish (Spain)", "es-ES"),
+    V("Microsoft Rosa - English (Philippines)", "en-PH"),
+    V("Microsoft Angelo - Filipino (Philippines)", "fil-PH"),
+]
+
+
+def test_spanish_beats_english_when_there_is_no_filipino_or_ph_english():
+    """Filipino orthography is Spanish-derived -- the same five pure vowels,
+    largely the same consonants -- so a Spanish engine produces close to the
+    right sounds for Tagalog. An English one applies English spelling rules to
+    words that do not follow them, which is what "she spells it out" is."""
+    assert choose(SPANISH_ONLY)["lang"].lower().startswith("es")
+
+
+def test_philippine_english_beats_spanish():
+    """A Filipino speaker's vowels, and it still says the English clinical
+    terms correctly. The corpus is Taglish, so that matters."""
+    assert choose(PH_AND_SPANISH)["lang"].lower() == "en-ph"
+
+
+def test_the_full_preference_order_holds():
+    assert choose(ALL_FOUR)["lang"].lower() == "fil-ph"
+    assert choose([v for v in ALL_FOUR if v["lang"] != "fil-PH"])["lang"].lower() == "en-ph"
+    assert choose([v for v in ALL_FOUR
+                   if v["lang"] not in ("fil-PH", "en-PH")])["lang"].lower().startswith("es")
+
+
+def test_english_is_still_used_when_it_is_all_there_is():
+    assert choose(NO_PH)["lang"].lower().startswith("en")
+
+
+# ------------------------------------------------- the honest note
+
+def test_the_app_tells_the_reader_when_no_filipino_voice_exists():
+    """Silently sounding wrong reads as a broken app. The note names the fix."""
+    js = APP_JS.read_text(encoding="utf-8")
+    assert "noteVoiceTier" in js
+    note = js[js.index("noteVoiceTier: function"):]
+    note = note[: note.index("send: function")]
+    assert 'tier === "filipino"' in note, "it must stay quiet when the voice is right"
+    assert "Text-to-speech" in note, "the note must say how to fix it"
+    for tier in ("ph-english", "spanish"):
+        assert tier in note, f"no message for the {tier} fallback"
+    assert "voiceTierNoted" in note, "the note must not repeat every time"
+
+
+def test_the_voice_toggle_actually_calls_the_note():
+    """Defining it is not the same as running it. A mutation that deleted the
+    call passed every other test in this file."""
+    js = APP_JS.read_text(encoding="utf-8")
+    toggle = js[js.index('var vbtn = $("chatVoice");'):][:900]
+    assert "Chat.noteVoiceTier()" in toggle, (
+        "turning the voice on must check which tier was picked"
+    )

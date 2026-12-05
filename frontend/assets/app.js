@@ -1732,6 +1732,23 @@ function buildNav() {
   RENDER.learn = function () {
     renderSources(); renderQuiz(); renderMyths(); };
 
+
+  /* The first thing a new visitor sees is the sign-in screen. They can sign
+     in or continue as a guest -- nothing on this site except the staff tools
+     needs an account -- and either choice is remembered, so the gate appears
+     once rather than on every visit. A link straight to a view is honoured:
+     that person came for it. */
+  var Gate = {
+    KEY: "diabetease.entered",
+    passed: function () {
+      if (Auth.token) return true;
+      try { return localStorage.getItem(this.KEY) === "1"; } catch (e) { return true; }
+    },
+    markPassed: function () {
+      try { localStorage.setItem(this.KEY, "1"); } catch (e) { }
+    }
+  };
+
   /* =========================================================== voice */
   var Voice = {
     on: false,
@@ -1750,12 +1767,25 @@ function buildNav() {
       // American voice read "Kumusta po" aloud on every device -- the accent
       // was wrong even though the text was right.
       var lang = function (v) { return String(v.lang || "").replace("_", "-"); };
-      var pool = voices.filter(function (v) { return /^(fil|tl)\b/i.test(lang(v)); });
-      if (!pool.length) {
-        // Philippine English next: still a local accent reading local words.
-        pool = voices.filter(function (v) { return /^en-PH/i.test(lang(v)); });
-      }
-      if (!pool.length) pool = voices.filter(function (v) { return /^en/i.test(lang(v)); });
+      var tier = function (re) { return voices.filter(function (v) { return re.test(lang(v)); }); };
+
+      // Tiers, best first. Most devices have no Filipino voice at all, and the
+      // tier that gets used then decides whether Candie sounds like a person
+      // or like someone sounding out a word they have never seen.
+      //
+      //   fil/tl  the language itself
+      //   en-PH   Philippine English: a Filipino speaker's vowels, and it
+      //           still says the English clinical terms correctly
+      //   es      Filipino orthography is Spanish-derived -- the same five
+      //           pure vowels, largely the same consonants -- so a Spanish
+      //           engine produces close to the right sounds for Tagalog,
+      //           where an English one applies English spelling rules to
+      //           words that do not follow them
+      //   en      last, because that is the combination being complained about
+      var pool = tier(/^(fil|tl)\b/i);
+      if (!pool.length) pool = tier(/^en-PH/i);
+      if (!pool.length) pool = tier(/^es\b/i);
+      if (!pool.length) pool = tier(/^en/i);
       if (!pool.length) pool = voices;
       var english = pool;
 
@@ -1818,6 +1848,16 @@ function buildNav() {
       ];
       for (var i = 0; i < pairs.length; i++) s = s.replace(pairs[i][0], pairs[i][1]);
       return s.replace(/\s{2,}/g, " ").trim();
+    },
+    // Which tier the current voice came from, so the UI can say so rather
+    // than let Candie sound broken without explanation.
+    tierOf: function (voice) {
+      if (!voice) return "none";
+      var l = String(voice.lang || "").replace("_", "-");
+      if (/^(fil|tl)\b/i.test(l)) return "filipino";
+      if (/^en-PH/i.test(l)) return "ph-english";
+      if (/^es\b/i.test(l)) return "spanish";
+      return "other";
     },
     speak: function (text) {
       if (!this.on || !this.supported) return;
@@ -2278,6 +2318,31 @@ function buildNav() {
       this.history.push({ role: "assistant", content: txt.slice(0, 900) });
       return true;
     },
+    // Candie answers in Taglish. If the device has no Filipino voice she is
+    // read by whatever is closest, and on most machines that is an English
+    // engine applying English spelling rules to Tagalog -- which is the
+    // "she spells instead of speaking" complaint. Say so once, with the fix,
+    // rather than leaving the reader to think the app is broken.
+    voiceTierNoted: false,
+    noteVoiceTier: function () {
+      if (this.voiceTierNoted || !Voice.supported) return;
+      if (!Voice.voice) Voice.voice = Voice.pickVoice();
+      var tier = Voice.tierOf(Voice.voice);
+      if (tier === "filipino") return;              // nothing to apologise for
+      this.voiceTierNoted = true;
+      var msg = tier === "ph-english"
+        ? "Wala pong Filipino voice ang device na ito, kaya Philippine English "
+          + "ang ginagamit ko. Para mas natural: Settings, Text-to-speech, "
+          + "i-install ang Filipino."
+        : tier === "spanish"
+          ? "Wala pong Filipino voice ang device na ito. Spanish voice po ang "
+            + "ginagamit ko — mas malapit ang tunog sa Filipino kaysa English. "
+            + "Para tama talaga: Settings, Text-to-speech, i-install ang Filipino."
+          : "Wala pong Filipino voice ang device na ito, kaya English ang "
+            + "bumabasa at hindi magiging maayos ang pagbigkas. Sa Settings, "
+            + "Text-to-speech, puwede pong i-install ang Filipino.";
+      this.bubble(msg, "bot");
+    },
     send: function (q) {
       this.history.push({ role: "user", content: q });
       this.syncSuggestions();
@@ -2698,7 +2763,11 @@ function buildNav() {
 
     // The guest route is the honest default: nothing on this site needs an
     // account except the staff tools.
-    $("guestBtn").addEventListener("click", function () { location.hash = "#dashboard"; });
+    $("guestBtn").addEventListener("click", function () {
+      Gate.markPassed();
+      location.hash = "#dashboard";
+      if (Onboard.shouldShow()) setTimeout(function () { Onboard.open(0); }, 300);
+    });
     setAuthMode("login");
 
     $("authForm").addEventListener("submit", function (e) {
@@ -2713,6 +2782,7 @@ function buildNav() {
       Api.call(path, { method: "POST", body: JSON.stringify(payload) })
         .then(function (b) {
           Auth.set(b.token, username, b.role);
+          Gate.markPassed();
           $("authPass").value = "";
           st.textContent = "Signed in as " + username + " (" + b.role + ").";
           RENDER.account();
@@ -2799,6 +2869,7 @@ function buildNav() {
         Voice.stop();
       } else {
         Voice.speak("Bukas na po ang boses ko. Babasahin ko po nang malakas ang mga sagot ko.");
+        Chat.noteVoiceTier();
         // The ring marks that speech is in progress, not that it is enabled.
         var btn = this;
         setTimeout(function () { btn.classList.remove("voicepulse"); }, 2600);
@@ -2959,14 +3030,18 @@ function buildNav() {
       .then(function () { bootMsg("Loading assistant"); return loadChatTopics(); })
       .catch(function () { /* every step already handles its own failure */ })
       .then(function () {
+        var gated = !location.hash && !Gate.passed();
+        if (gated) { location.hash = "#account"; }
         show((location.hash || "#dashboard").replace(/^#/, ""));
         // a flash of spinner is worse than a beat of it; hold ~500ms minimum
         var wait = Math.max(0, 500 - (Date.now() - started));
         setTimeout(function () {
           hideBoot();
           // After the loading screen, so the two are never stacked. Not shown
-          // when a link points at a specific view: that person came for it.
-          if (Onboard.shouldShow() && !location.hash) {
+          // when a link points at a specific view: that person came for it,
+          // and not over the sign-in screen, which is now the first thing a
+          // new visitor sees.
+          if (Onboard.shouldShow() && !location.hash.replace("#account", "") && !gated) {
             setTimeout(function () { Onboard.open(0); }, 260);
           }
         }, wait);
