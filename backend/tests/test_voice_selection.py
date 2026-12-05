@@ -159,3 +159,85 @@ def test_the_spoken_confirmation_is_in_candies_register():
     src = APP_JS.read_text(encoding="utf-8")
     assert "Voice is on. I will read my answers aloud." not in src
     assert "Bukas na po ang boses ko" in src
+
+
+# --------------------------------------------------------------- pronunciation
+
+def say(text):
+    """Run the real Voice.speechText over a string."""
+    body = _extract("speechText")
+    harness = (
+        "const speechText = function (text) " + body + ";\n"
+        "process.stdout.write(speechText(JSON.parse(process.argv[1])));\n"
+    )
+    out = subprocess.run(["node", "-e", harness, json.dumps(text)],
+                         capture_output=True, text=True, timeout=30)
+    assert out.returncode == 0, out.stderr
+    return out.stdout
+
+
+@pytest.mark.parametrize(
+    "written,spoken_contains,not_spoken",
+    [
+        # The two that gave the game away: camel-caps and all-caps are spelled
+        # out letter by letter by every engine tested.
+        ("Ang DiabetEASE server", "Diabet Ease", "DiabetEASE"),
+        ("ang YAKAP (Konsulta)", "Yakap", "YAKAP"),
+        # "m g slash d L"
+        ("126 mg/dL pataas", "milligrams per deciliter", "mg/dL"),
+        # "130 slash 80"
+        ("blood pressure na 130/80 pataas", "130 over 80", "130/80"),
+        ("ISO/IEC 25010", "ISO IEC 25010", "ISO/IEC"),
+        ("Ang HbA1c po ay average", "H B A 1 C", "HbA1c"),
+        ("sakop po ng PhilHealth", "Phil Health", "PhilHealth"),
+        ("Lake Sebu, T'boli, Banga", "Tboli", "T'boli"),
+        ("2-hour value na 140", "2 hour value", "2-hour"),
+    ],
+)
+def test_terms_that_an_engine_would_spell_are_made_pronounceable(
+    written, spoken_contains, not_spoken
+):
+    spoken = say(written)
+    assert spoken_contains in spoken, spoken
+    assert not_spoken not in spoken, spoken
+
+
+def test_an_em_dash_becomes_a_pause_not_the_word_dash():
+    spoken = say("Emergency po iyon — pumunta na kayo")
+    assert "—" not in spoken
+    assert "iyon, pumunta" in spoken, spoken
+
+
+@pytest.mark.parametrize("term", ["ADA", "BMI", "HDL"])
+def test_real_initialisms_are_left_alone(term):
+    """Spelling these out IS the pronunciation. Rewriting them would be the
+    same error in the other direction."""
+    assert term in say(f"ang {term} po ay")
+
+
+def test_numbers_and_decimals_survive():
+    """The figures are the part a listener acts on."""
+    spoken = say("fasting glucose na 100 hanggang 125 mg/dL, o HbA1c na 5.7 "
+                 "hanggang 6.4 percent, at 130/80")
+    for n in ("100", "125", "5.7", "6.4", "130", "80"):
+        assert n in spoken, f"{n} lost: {spoken}"
+
+
+def test_markdown_characters_are_still_stripped():
+    assert "*" not in say("ang **blood sugar** po")
+
+
+def test_every_corpus_answer_is_speakable():
+    """No answer may reach the engine still carrying a slash-unit, an em dash
+    or a camel-cap term. Runs over the real corpus, so a new answer written in
+    the old style fails here rather than on someone's phone."""
+    corpus = json.loads(
+        (ROOT / "backend" / "app" / "data" / "faq.json").read_text(encoding="utf-8")
+    )
+    bad = []
+    for t in corpus["topics"]:
+        spoken = say(t["answer"])
+        for token in ("—", "mg/dL", "HbA1c", "DiabetEASE", "YAKAP", "ISO/IEC", "T'boli"):
+            if token in spoken:
+                bad.append(f"{t['id']}: {token}")
+    assert not bad, bad

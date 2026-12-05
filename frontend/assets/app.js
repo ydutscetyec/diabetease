@@ -1771,20 +1771,67 @@ function buildNav() {
       var pick = notMale.length ? notMale[0] : scored[0];
       return pick ? pick.v : english[0];
     },
+    // Turn written text into something an engine can pronounce.
+    //
+    // Candie was spelling instead of speaking, and the corpus shows why: an
+    // engine reads "DiabetEASE" as "Diabet E-A-S-E", "YAKAP" as five letters
+    // rather than the Filipino word, and "mg/dL" as "m g slash d L". Written
+    // out they are correct; spoken they sound like someone reciting an eye
+    // chart. The terms that genuinely are letters -- ADA, BMI, HDL -- are left
+    // alone, because spelling those IS the pronunciation.
+    speechText: function (text) {
+      var s = String(text).replace(/[*_~`]/g, "");
+      var pairs = [
+        [/\bISO\/IEC\b/g, "ISO IEC"],
+        [/\bmg\/dL\b/gi, "milligrams per deciliter"],
+        [/\bHbA1c\b/g, "H B A 1 C"],
+        [/\bDiabetEASE\b/g, "Diabet Ease"],
+        [/\bYAKAP\b/g, "Yakap"],
+        [/\bPhilHealth\b/g, "Phil Health"],
+        [/\bT'boli\b/g, "Tboli"],
+        [/\bSto\. Nino\b/g, "Santo Nino"],
+        // Blood pressure and any other number pair: "130/80" is read "130
+        // slash 80" otherwise.
+        [/(\d)\s*\/\s*(\d)/g, "$1 over $2"],
+        [/(\d)-hour\b/g, "$1 hour"],
+        // An em dash is read aloud as "dash" by some engines and skipped
+        // without a pause by others. A comma gives the pause it was there for.
+        [/\s*—\s*/g, ", "],
+        // Anything else still joined by a slash reads as "slash".
+        [/([A-Za-z])\/([A-Za-z])/g, "$1 $2"]
+      ];
+      for (var i = 0; i < pairs.length; i++) s = s.replace(pairs[i][0], pairs[i][1]);
+      return s.replace(/\s{2,}/g, " ").trim();
+    },
     speak: function (text) {
       if (!this.on || !this.supported) return;
       try {
         window.speechSynthesis.cancel();
-        // Markdown characters are read aloud literally by some engines.
-        var cleanText = String(text).replace(/[*_~`]/g, "").slice(0, 600);
-        var u = new SpeechSynthesisUtterance(cleanText);
+        var cleanText = Voice.speechText(text).slice(0, 600);
         if (!this.voice) this.voice = this.pickVoice();
-        if (this.voice) { u.voice = this.voice; u.lang = this.voice.lang; }
-        u.pitch = 1.1;
-        u.rate = 1.0;
-        u.volume = 1;
-        window.speechSynthesis.speak(u);
+        this.utter(cleanText, this.voice, true);
       } catch (e) { /* speech is a nicety; never let it break the reply */ }
+    },
+    utter: function (cleanText, voice, mayRetry) {
+      var u = new SpeechSynthesisUtterance(cleanText);
+      if (voice) { u.voice = voice; u.lang = voice.lang; }
+      u.pitch = 1.1;
+      u.rate = 1.0;
+      u.volume = 1;
+      // Android lists voices that have not been downloaded yet. Picking one
+      // gives silence or garbled output, so fall back to the best voice that
+      // is not the one that just failed.
+      if (mayRetry) {
+        u.onerror = function (ev) {
+          if (ev && ev.error === "interrupted") return;   // we cancelled it
+          var rest = (window.speechSynthesis.getVoices() || []).filter(function (v) {
+            return !voice || v.voiceURI !== voice.voiceURI;
+          });
+          var alt = Voice.choose(rest);
+          if (alt) { Voice.voice = alt; Voice.utter(cleanText, alt, false); }
+        };
+      }
+      window.speechSynthesis.speak(u);
     },
     stop: function () { try { window.speechSynthesis.cancel(); } catch (e) { } }
   };
