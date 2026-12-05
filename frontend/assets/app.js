@@ -87,6 +87,20 @@
         });
       }, function (err) { clearTimeout(timer); throw err; });
     },
+    // Api.call parses JSON. Audio needs the body as a blob.
+    raw: function (path, options, timeoutMs) {
+      options = options || {};
+      var ctrl = new AbortController();
+      var timer = setTimeout(function () { ctrl.abort(); }, timeoutMs || 30000);
+      options.signal = ctrl.signal;
+      options.headers = Object.assign({ "Content-Type": "application/json" },
+                                      options.headers || {});
+      return fetch(Api.base() + path, options).then(function (res) {
+        clearTimeout(timer);
+        if (!res.ok) { var e = new Error("speech failed"); e.status = res.status; throw e; }
+        return res.blob();
+      }, function (err) { clearTimeout(timer); throw err; });
+    },
     describe: function (err) {
       if (err && err.displayFailure) {
         return "The result came back, but this page could not display it. That is a "
@@ -1895,7 +1909,43 @@ function buildNav() {
       if (/^es\b/i.test(l)) return "spanish";
       return "other";
     },
+    audio: null,
+    // The hosted voice, when the server has one configured. It reads Taglish
+    // properly on every device, which the browser engine only manages where a
+    // Filipino voice happens to be installed. The server refuses anything
+    // that is not Candie's own reviewed words, so a miss here is normal and
+    // simply falls through to the browser.
+    serverVoice: function () {
+      return !!(Store.health && Store.health.tts && Store.health.tts.available);
+    },
+    stopAudio: function () {
+      if (this.audio) { try { this.audio.pause(); } catch (e) { } this.audio = null; }
+    },
     speak: function (text) {
+      if (!this.on || !this.supported) return;
+      this.stopAudio();
+      try { window.speechSynthesis.cancel(); } catch (e) { }
+      var self = this;
+      var raw = String(text);
+
+      if (this.serverVoice()) {
+        Api.raw("/api/v1/chat/speech", {
+          method: "POST", body: JSON.stringify({ text: raw })
+        }).then(function (blob) {
+          if (!self.on) return;                       // switched off while waiting
+          var url = URL.createObjectURL(blob);
+          var el = new Audio(url);
+          el.onended = el.onerror = function () { URL.revokeObjectURL(url); };
+          self.audio = el;
+          return el.play();
+        }).catch(function () {
+          self.browserSpeak(raw);                     // 403, 502, offline: fall back
+        });
+        return;
+      }
+      this.browserSpeak(raw);
+    },
+    browserSpeak: function (text) {
       if (!this.on || !this.supported) return;
       try {
         window.speechSynthesis.cancel();
@@ -1925,7 +1975,10 @@ function buildNav() {
       }
       window.speechSynthesis.speak(u);
     },
-    stop: function () { try { window.speechSynthesis.cancel(); } catch (e) { } }
+    stop: function () {
+      this.stopAudio();
+      try { window.speechSynthesis.cancel(); } catch (e) { }
+    }
   };
 
   if (typeof window.speechSynthesis !== "undefined") {

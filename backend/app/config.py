@@ -34,6 +34,15 @@ class Settings:
         self.store_assessments = os.getenv("STORE_ASSESSMENTS", "false").lower() == "true"
         self.assessment_retention_days = int(os.getenv("ASSESSMENT_RETENTION_DAYS", "90"))
         self.rate_limit_per_minute = int(os.getenv("RATE_LIMIT_PER_MINUTE", "60"))
+        # Candie's spoken voice. Optional: with no key the page falls back to
+        # the browser's own engine, which reads Taglish badly on a device with
+        # no Filipino voice but costs nothing and needs no network.
+        self.tts_api_key = os.getenv("TTS_API_KEY", "") or os.getenv("GEMINI_API_KEY", "")
+        self.tts_model = os.getenv("TTS_MODEL", "gemini-3.1-flash-tts-preview")
+        self.tts_voice = os.getenv("TTS_VOICE", "Zephyr")
+        self.tts_language = os.getenv("TTS_LANGUAGE", "en-US")
+        self.tts_style = os.getenv("TTS_STYLE", "Read aloud in a warm, welcoming tone.")
+        self.tts_timeout = float(os.getenv("TTS_TIMEOUT", "20"))
         self.serve_frontend = os.getenv("SERVE_FRONTEND", "true").lower() == "true"
         self.frontend_dir = Path(os.getenv("FRONTEND_DIR", str(REPO_DIR / "frontend")))
         self.llm_api_key = os.getenv("LLM_API_KEY", "")

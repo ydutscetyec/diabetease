@@ -11,13 +11,13 @@ import json
 import re
 from pathlib import Path
 
-from fastapi import APIRouter, Depends
+from fastapi import APIRouter, Depends, HTTPException, Response, status
 from sqlalchemy.orm import Session
 
 from ..config import get_settings
 from ..database import get_db
 from ..schemas import ChatRequest, ChatResponse
-from ..services import llm
+from ..services import llm, tts
 
 router = APIRouter(prefix="/api/v1", tags=["chatbot"])
 
@@ -315,6 +315,34 @@ async def chat(body: ChatRequest, db: Session = Depends(get_db)) -> ChatResponse
 
     return ChatResponse(reply=NO_MATCH, mode="rule_based", matched_topic=None,
                         route="suggestions", grounded=True, disclaimer=DISCLAIMER)
+
+
+@router.post("/chat/speech")
+def speech(body: dict):
+    """Candie's own words, spoken by the configured voice.
+
+    Only text already in the reviewed corpus, the fixed replies or the
+    greeting is accepted. A patient's question and their answers are never
+    sent anywhere, and that is enforced here rather than trusted to the page:
+    a refusal costs the reader nothing, because the browser voice takes over.
+    """
+    text = (body or {}).get("text") or ""
+    if not isinstance(text, str) or not text.strip():
+        raise HTTPException(status.HTTP_422_UNPROCESSABLE_CONTENT, "no text to speak")
+    if len(text) > 4000:
+        raise HTTPException(status.HTTP_413_CONTENT_TOO_LARGE, "text too long to speak")
+    if not tts.status()["available"]:
+        raise HTTPException(status.HTTP_503_SERVICE_UNAVAILABLE,
+                            "no speech service is configured")
+    if not tts.is_speakable(text):
+        # Not an error in the page: it falls back to the browser voice.
+        raise HTTPException(status.HTTP_403_FORBIDDEN,
+                            "only Candie's reviewed answers can be spoken aloud")
+    audio = tts.synthesize(text)
+    if not audio:
+        raise HTTPException(status.HTTP_502_BAD_GATEWAY, "the speech service did not answer")
+    return Response(content=audio, media_type="audio/wav",
+                    headers={"Cache-Control": "private, max-age=86400"})
 
 
 @router.post("/chat/warmup")

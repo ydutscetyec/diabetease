@@ -3,7 +3,7 @@ from fastapi import APIRouter
 from sqlalchemy import text
 from ..config import get_settings
 from ..database import engine
-from ..services import inference
+from ..services import inference, tts
 
 router = APIRouter(tags=["health"])
 
@@ -43,4 +43,5 @@ def health() -> dict:
         "account_storage": storage,
         "accounts_survive_restart": durable,
         "assessments_stored": settings.store_assessments,
+        "tts": tts.status(),
     }
