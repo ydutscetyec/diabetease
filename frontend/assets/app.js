@@ -2168,7 +2168,7 @@ function buildNav() {
       this.log().appendChild(el("div", "chatday",
         new Date().toLocaleDateString([], { weekday: "long", day: "numeric", month: "long" })
           .toUpperCase()));
-      this.bubble("Kumusta po! Ako si Candie. Matutulungan ko po kayong maunawaan ang screening, makita ang mga serbisyo sa inyong lugar, at makahanap ng maaasahang impormasyon tungkol sa Type 2 diabetes. Ano po ang maitatanong ninyo?", "bot");
+      this.bubble("Kumusta po! Ako si Candie. Matutulungan ko po kayong intindihin ang screening, makita ang mga serbisyo malapit sa inyo, at makahanap ng maaasahang impormasyon tungkol sa Type 2 diabetes. Ano po ang gusto ninyong malaman?", "bot");
     },
     toggle: function (force) {
       this.open = force === undefined ? !this.open : force;

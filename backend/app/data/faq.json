@@ -84,7 +84,7 @@
         "confused",
         "ospital agad"
       ],
-      "answer": "Ang pagsusuka, sakit ng tiyan, mabilis o malalim na paghinga, hininga na amoy-prutas, o hindi karaniwang antok o pagkalito — lalo na kung may matinding uhaw at madalas na pag-ihi — ay maaaring hyperglycaemic emergency: diabetic ketoacidosis o hyperosmolar hyperglycaemic state. Emergency po ang dalawang ito, at mas karaniwan ang pangalawa sa type 2. Pumunta po kayo sa emergency department o tumawag sa 911 ngayon din. Huwag na pong maghintay, at huwag munang tapusin ang assessment."
+      "answer": "Kapag may pagsusuka po, sakit ng tiyan, mabilis o malalim na paghinga, hininga na parang amoy prutas, o hindi pangkaraniwang antok at pagkalito — lalo na po kung kasabay ng matinding uhaw at madalas na pag-ihi — puwede pong hyperglycaemic emergency iyan: diabetic ketoacidosis o hyperosmolar hyperglycaemic state. Emergency po ang dalawa, at mas karaniwan po ang pangalawa sa type 2. Pumunta na po kayo sa emergency department o tumawag sa 911 ngayon din. Huwag na pong maghintay, at huwag muna pong tapusin ang assessment."
     },
     {
       "id": "what_is_diabetes",
@@ -101,7 +101,7 @@
         "ano ang sakit na diabetes",
         "asukal sa dugo"
       ],
-      "answer": "Ang diabetes po ay nangangahulugang masyadong mataas ang blood glucose nang matagalan. Sa type 2 — ito po ang sakop ng system na ito, at ito rin ang pinakakaraniwan — gumagawa pa rin ng insulin ang katawan pero hindi na ito gaanong tumutugon, at sa paglipas ng mga taon hindi na kayang habulin ng pancreas ang dagdag na pangangailangan. May iba pang uri na magkaiba ang pamamahala; ang doktor po ang nakakatukoy kung alin ang mayroon ang isang tao."
+      "answer": "Ang diabetes po, ibig sabihin matagal nang mataas ang blood sugar ninyo. Sa type 2 — ito po ang sakop ng system na ito, at ito rin po ang pinakakaraniwan — may insulin pa rin ang katawan pero hindi na po ito gaanong tumutugon, tapos sa paglipas ng mga taon hindi na po kaya ng pancreas na habulin ang kailangan. May iba pa pong uri na magkaiba ang paraan ng paggamot. Ang doktor po ang makakasabi kung alin ang mayroon kayo."
     },
     {
       "id": "what_is_t2d",
@@ -120,7 +120,7 @@
         "type 2 ba",
         "uri ng diabetes"
       ],
-      "answer": "Ang type 2 diabetes po ay unti-unting pagbaba ng kakayahan ng katawan na gamitin nang maayos ang insulin, kadalasang kasabay ng paghina ng pancreas sa paggawa nito. Madalas po itong umuusbong sa loob ng maraming taon nang walang sintomas — kaya mahalaga ang screening: pagdating ng uhaw o malabong paningin, matagal na pong mataas ang glucose. Kadalasan po itong naaantala o naiiwasan, at kayang pamahalaan."
+      "answer": "Sa type 2 diabetes po, unti-unting humihina ang paggamit ng katawan sa insulin, tapos madalas humihina rin po ang pancreas sa paggawa nito. Ilang taon po itong tahimik, walang sintomas — kaya mahalaga po ang screening. Pagdating po ng uhaw o malabong paningin, matagal na pong mataas ang blood sugar. Pero madalas po itong naaantala o naiiwasan, at kaya po itong pamahalaan."
     },
     {
       "id": "symptoms",
@@ -146,7 +146,7 @@
         "madalas umihi",
         "sintomas ng diabetes"
       ],
-      "answer": "Ang karaniwang maagang senyales po ay matinding uhaw, mas madalas na pag-ihi, pagbaba ng timbang nang hindi sinasadya, pagkapagod, malabong paningin, at palaging gutom. Wala pong iisa rito ang tiyak na senyales mag-isa — kaya kailangan pa rin po ang glucose test."
+      "answer": "Ito po ang madalas na maagang senyales: matinding uhaw, madalas na pag-ihi, pumapayat nang hindi sinasadya, pagod, malabong paningin, at laging gutom. Wala po sa mga ito ang tiyak kapag mag-isa — kaya kailangan pa rin po ng glucose test."
     },
     {
       "id": "hba1c",
@@ -159,7 +159,7 @@
         "ano ang hba1c",
         "hba1c ko"
       ],
-      "answer": "Ipinapakita po ng HbA1c ang average na blood glucose sa loob ng humigit-kumulang tatlong buwan. Ang nakalathalang diagnostic cut-off po ay 6.5 percent pataas, at ang 5.7 hanggang 6.4 percent ang intermediate range. Ipinapakita po nito na abnormal ang glucose, hindi kung anong uri ng diabetes ito."
+      "answer": "Ang HbA1c po ay average ng blood sugar ninyo sa nakaraang tatlong buwan. Kapag 6.5 percent pataas po, nasa diagnostic cut-off na iyon. Ang 5.7 hanggang 6.4 percent naman po, nasa gitna pa lang. Ipinapakita po nito na abnormal ang blood sugar, pero hindi po sinasabi kung anong uri ng diabetes."
     },
     {
       "id": "glucose",
@@ -175,7 +175,7 @@
         "glucose ko",
         "antas ng asukal"
       ],
-      "answer": "Ang fasting glucose na 126 mg/dL pataas, o random glucose na 200 mg/dL pataas na may kasamang classic symptoms, ay umaabot po sa diagnostic threshold. Ang fasting na 100 hanggang 125 mg/dL po ang intermediate range. Maliban na lang kung talagang napakataas ng glucose, kailangan pong kumpirmahin ng pangalawang test ang isang resulta bago ito maituring na diagnosis."
+      "answer": "Kapag 126 mg/dL pataas po ang fasting glucose ninyo, o 200 mg/dL pataas ang random glucose na may kasamang sintomas, nasa diagnostic threshold na po iyon. Ang fasting na 100 hanggang 125 mg/dL po, nasa gitna. Kailangan pa rin po ng pangalawang test para makumpirma, maliban na lang po kung talagang napakataas ng resulta."
     },
     {
       "id": "prediabetes",
@@ -192,7 +192,7 @@
         "almost diabetic",
         "ano ang prediabetes"
       ],
-      "answer": "Ang prediabetes po ay glucose na mas mataas sa normal pero wala pa sa diagnostic cut-off: fasting glucose na 100 hanggang 125 mg/dL, 2-hour value na 140 hanggang 199, o HbA1c na 5.7 hanggang 6.4 per cent. Ito po ang yugtong dinadaanan ng type 2 diabetes, kadalasang walang sintomas, at dito po pinakamalaki ang maitutulong ng pagbabago sa pagkain at pagkilos. Dahilan po ito para kumilos, hindi diagnosis."
+      "answer": "Ang prediabetes po, mas mataas sa normal ang blood sugar pero wala pa sa diagnostic cut-off: fasting glucose na 100 hanggang 125 mg/dL, 2-hour value na 140 hanggang 199, o HbA1c na 5.7 hanggang 6.4 percent. Dito po dumadaan ang type 2 diabetes, at madalas walang sintomas. Dito rin po pinakamalaki ang epekto ng pagbabago sa diet at exercise. Senyales po ito para kumilos, hindi po ito diagnosis."
     },
     {
       "id": "family",
@@ -213,7 +213,7 @@
         "kapatid",
         "namamana ba"
       ],
-      "answer": "Ang magulang o kapatid na may type 2 diabetes po ay isa sa mga risk factor na nakalista ng ADA bilang dahilan para magpa-test nang mas maaga kaysa edad 35. Malaki po ang naidaragdag nito sa panganib, at isa po ito sa pinakakaraniwang dahilan kung bakit kuwalipikado sa screening ang isang tao sa pag-aaral na ito. Hindi po ito hatol: karamihan ng may kamag-anak na apektado ay hindi naman nagkakaroon nito, at ang mga bagay na nagpapababa ng panganib ay ang mga bagay ding nakakatulong sa pangkalahatan. Walang po kaming datos na partikular sa Pilipinas dito, kaya wala rin po kaming binabanggit na numero."
+      "answer": "Kapag may type 2 diabetes po ang magulang o kapatid ninyo, isa po iyon sa mga risk factor na nakalista ng ADA para magpa-test bago mag-edad 35. Malaki po ang naidadagdag nito sa risk, at isa po ito sa pinakakaraniwang dahilan kung bakit kuwalipikado sa screening ang isang tao dito sa pag-aaral. Pero hindi po ito hatol: marami pong may kamag-anak na apektado ang hindi naman nagkaka-diabetes, at ang mga bagay na nagpapababa ng risk ay iyon din pong nakakabuti sa pangkalahatan. Wala po kaming datos na partikular sa Pilipinas dito, kaya wala rin po kaming binabanggit na numero."
     },
     {
       "id": "prevention",
@@ -235,7 +235,7 @@
         "paano hindi magkaroon",
         "prevention"
       ],
-      "answer": "Kadalasan po, oo — at marami ang nag-aakalang hindi, kaya mahalagang itama ito. Para sa mga adult na mataas ang panganib, inirerekomenda po ng ADA ang diabetes prevention programme na nilalayong makabawas ng timbang nang hindi bababa sa 5 hanggang 7 per cent, kasabay ng regular na physical activity. Sa Diabetes Prevention Program trial po, nabawasan nito ang bagong kaso nang mga 58 per cent sa loob ng humigit-kumulang tatlong taon — mas mataas kaysa sa gamot. Hindi po ang asukal lang ang dahilan, at walang saysay ang sisihan, pero totoo pong nakakaapekto ang pagkain, pagkilos at timbang."
+      "answer": "Kadalasan po, oo — at marami pong akalang hindi, kaya mahalagang linawin. Para po sa mga adult na mataas ang risk, inirerekomenda ng ADA ang diabetes prevention programme na ang target ay makabawas ng timbang nang 5 hanggang 7 percent, kasabay po ng regular na exercise. Sa Diabetes Prevention Program trial po, bumaba nang mga 58 percent ang bagong kaso sa loob ng tatlong taon — mas mataas pa po kaysa sa gamot. Hindi po asukal lang ang dahilan, at walang mapapala sa sisihan, pero totoo pong may epekto ang diet, exercise at timbang."
     },
     {
       "id": "treatment",
@@ -255,7 +255,7 @@
         "may lunas ba",
         "lunas"
       ],
-      "answer": "Ang type 2 diabetes po ay pinamamahalaan sa pamamagitan ng pagbabago sa pagkain at pagkilos, madalas may kasamang gamot — metformin po ang kadalasang una — at minsan insulin sa kalaunan. Kung alin po ang akma sa isang tao ay desisyon ng doktor, at hindi po ako puwedeng magpayo tungkol doon. Ang masasabi ko po: kayang pamahalaan ito, malaki ang naitutulong ng maagang pagkilos, at normal pong namumuhay ang mga taong may type 2 diabetes."
+      "answer": "Ang type 2 diabetes po ay pinapamahalaan sa pamamagitan ng diet at exercise, madalas may kasamang gamot — metformin po ang kadalasang una — at minsan insulin kalaunan. Kung alin po ang bagay sa isang tao, desisyon po iyon ng doktor, at hindi po ako puwedeng magpayo diyan. Ito lang po ang masasabi ko: kaya po itong pamahalaan, malaki po ang tulong ng maagang pagkilos, at normal pong nakakapamuhay ang mga taong may type 2 diabetes."
     },
     {
       "id": "model_status",
@@ -274,7 +274,7 @@
         "tumpak ba",
         "katumpakan"
       ],
-      "answer": "Wala pa pong na-train na model para sa proyektong ito, kaya wala rin pong accuracy figure na maiuulat. Inihahambing po ng assessment ang inyong mga sagot sa mga nakalathalang diagnostic threshold. Kapag may model na, lalabas po ang nasukat na metrics sa Research and evaluation page — at hindi po mas maaga roon."
+      "answer": "Wala pa pong na-train na model para sa proyektong ito, kaya wala rin pong accuracy figure na maibibigay. Inihahambing lang po ng assessment ang mga sagot ninyo sa mga diagnostic threshold ng ADA. Kapag may model na po, lalabas ang nasukat na metrics sa Research and evaluation page — at hindi po bago niyan."
     },
     {
       "id": "why_no_model",
@@ -291,7 +291,7 @@
         "bakit walang porsyento",
         "bakit walang score"
       ],
-      "answer": "Wala pong na-train na model. Wala pa pong nakukuhang dataset ang pag-aaral mula sa populasyong katulad nito, at ang model na ibinatay sa dayuhang cohort ay magdadala ng base rate ng cohort na iyon papuntang South Cotabato nang hindi man lang sinasabi. Ang screening at diagnostic criteria po ng ADA ay nakalathala at validated nang panuntunan, kaya iyon po ang ginagamit ng system, at ipinapakita nito kung aling cut-off ang naabot ng inyong sagot. Kaya po wala kayong makikitang porsyento dito."
+      "answer": "Wala pa pong na-train na model. Wala pa po kasing nakukuhang dataset ang pag-aaral mula sa populasyong katulad nito, at kapag model mula sa ibang bansa ang ginamit, dala-dala po niyan ang base rate ng ibang cohort papuntang South Cotabato nang hindi man lang halata. Nakalathala na po at validated ang screening at diagnostic criteria ng ADA, kaya iyon po ang ginagamit ng system, at ipinapakita po nito kung aling cut-off ang naabot ng sagot ninyo. Kaya po wala kayong makikitang porsyento dito."
     },
     {
       "id": "forecasting",
@@ -308,7 +308,7 @@
         "gaano kalala",
         "severity"
       ],
-      "answer": "Hindi po implemented ang forecasting ng magiging kalagayan sa hinaharap. Kailangan po nito ng longitudinal data — mga taong sinusubaybayan sa paglipas ng panahon na may nakatalang petsa ng diagnosis — at wala pong ganoon ang pag-aaral. Ang case-versus-control data po ay kayang uriin ang kasalukuyang kalagayan lamang. Nakalista po sa Risk forecasting page ang lahat ng kakailanganin."
+      "answer": "Hindi pa po kayang hulaan ng system kung ano ang mangyayari sa hinaharap. Kailangan po kasi niyan ng longitudinal data — mga taong sinusubaybayan sa paglipas ng panahon na may nakatalang petsa ng diagnosis — at wala pa po niyan ang pag-aaral. Ang case-versus-control data po, kayang tukuyin ang kasalukuyang kalagayan lang. Nakalista po sa Risk forecasting page ang lahat ng kakailanganin."
     },
     {
       "id": "result_meaning",
@@ -325,7 +325,7 @@
         "resulta ko",
         "ano ang resulta"
       ],
-      "answer": "Ang resulta po ay rekomendasyon para sa susunod na hakbang — hindi risk score at hindi diagnosis. Sinasabi po nito kung may naipasok kayong lumalampas sa nakalathalang threshold. Lima po ang posibleng kalabasan: emergency, magpatingin agad sa doktor, mabuting magpa-test, kulang ang impormasyon, at walang lumalampas sa threshold. Hindi ko po kayang bigyang-kahulugan ang inyong personal na resulta — ang doktor po ang dapat gumawa niyan."
+      "answer": "Ang resulta po ay rekomendasyon kung ano ang susunod ninyong gagawin — hindi po risk score at hindi po diagnosis. Sinasabi lang po nito kung may naipasok kayong lumalampas sa threshold ng ADA. Lima po ang posibleng lumabas: emergency, magpatingin agad sa doktor, mabuting magpa-test, kulang ang impormasyon, at walang lumalampas sa threshold. Hindi ko po kayang bigyang-kahulugan ang personal ninyong resulta — doktor po ang dapat gumawa niyan."
     },
     {
       "id": "no_threshold",
@@ -341,7 +341,7 @@
         "ligtas na ba ako",
         "normal naman ako"
       ],
-      "answer": "Ang resultang walang lumalampas sa threshold po ay hindi nangangahulugang ligtas na kayo. Unti-unti pong umuusbong ang type 2 diabetes, madalas sa loob ng maraming taon, at kadalasang walang sintomas hanggang sa mataas na ang glucose — kaya ang normal na resulta po ay naglalarawan sa ngayon, hindi sa susunod na taon. Ang sagot po ng ADA diyan ay ulitin ang test kada tatlong taon man lamang, o mas maaga kung nagbago ang inyong risk factors. Bumalik po kayo kung lumitaw o lumala ang uhaw, madalas na pag-ihi, malabong paningin, pagkapagod, o sugat na matagal maghilom."
+      "answer": "Kapag walang lumalampas sa threshold po, hindi ibig sabihin ligtas na kayo. Unti-unti po kasing dumarating ang type 2 diabetes, madalas sa loob ng maraming taon, at karaniwang walang sintomas hanggang mataas na ang blood sugar — kaya ang normal na resulta po ay para sa ngayon lang, hindi po para sa susunod na taon. Ang sabi po ng ADA, ulitin ang test kada tatlong taon, o mas maaga kung nagbago ang risk factors ninyo. Bumalik po kayo kapag lumitaw o lumala ang uhaw, madalas na pag-ihi, malabong paningin, pagod, o sugat na matagal maghilom."
     },
     {
       "id": "testing_centers",
@@ -364,7 +364,7 @@
         "ospital",
         "health center"
       ],
-      "answer": "Buksan po ninyo ang Testing centre map page. Lumalabas lamang po ang mga record matapos i-verify ng research team, kaya maaaring maikli pa ang listahan. Bawat munisipalidad po sa Pilipinas ay may Rural Health Unit sa ilalim ng Local Government Code, kaya ang inyong municipal health office po ang maaasahang simulan para sa blood glucose test."
+      "answer": "Buksan po ninyo ang Testing centre map page. Lumalabas lang po doon ang mga record na na-verify na ng research team, kaya baka maikli pa po ang listahan. Bawat munisipalidad po sa Pilipinas ay may Rural Health Unit sa ilalim ng Local Government Code, kaya ang municipal health office po ninyo ang pinakamaaasahang simulan para sa blood glucose test."
     },
     {
       "id": "verification",
@@ -382,7 +382,7 @@
         "totoo ba ang listahan",
         "sigurado ba"
       ],
-      "answer": "Bawat facility record po ay may sariling source at verification date. Ang verified po ay nangangahulugang may nagkumpirma nito mula sa opisyal na direktoryo, website ng pasilidad, o tawag sa telepono, at naitala ang petsa. Ang unconfirmed po ay walang pa nagsusuri. Ang outdated po ay may natuklasang pagbabago nang muling suriin. Hindi po kailanman ipinapakitang confirmed ang isang serbisyo nang walang source at petsa sa likod nito."
+      "answer": "May sarili pong source at verification date ang bawat facility record. Ang verified po, may nagkumpirma na mula sa opisyal na direktoryo, website ng pasilidad, o tawag sa telepono, at naitala po ang petsa. Ang unconfirmed po, wala pa pong nagsusuri. Ang outdated po, may nakitang pagbabago nang suriin ulit. Hindi po namin kailanman ipinapakitang confirmed ang isang serbisyo kung walang source at petsa sa likod nito."
     },
     {
       "id": "coverage",
@@ -398,7 +398,7 @@
         "munisipalidad",
         "saklaw"
       ],
-      "answer": "Sampung munisipalidad po sa South Cotabato: Surallah, Sto. Nino, Lake Sebu, Norala, T'boli, Banga, Tampakan, Tantangan, Tupi at Polomolok. Ang mga pasilidad sa labas nito po ay wala sa saklaw ng mapa ng pag-aaral."
+      "answer": "Sampung munisipalidad po sa South Cotabato: Surallah, Sto. Nino, Lake Sebu, Norala, T'boli, Banga, Tampakan, Tantangan, Tupi at Polomolok. Ang mga pasilidad po sa labas nito, wala po sa saklaw ng mapa ng pag-aaral."
     },
     {
       "id": "privacy",
@@ -422,7 +422,7 @@
         "itatago",
         "iimbak"
       ],
-      "answer": "Walang pong kinukuhang pangalan, petsa ng kapanganakan, address o contact detail ang assessment. Ang inyong mga sagot po ay ipinapadala sa DiabetEASE server para makalkula ang resulta at pagkatapos ay itinatapon, maliban kung sadyang binuksan ng operator ang storage at pumayag po kayo. Kahit noon pa man, ang naitatagong record po ay may banded age at bilang lamang — hindi eksaktong edad o anumang pagkakakilanlan — at may petsa ng pagbura. Sinusunod po ng disenyo ang Data Privacy Act of 2012."
+      "answer": "Wala po kaming kinukuhang pangalan, birthday, address o contact number sa assessment. Ang mga sagot po ninyo ay ipinapadala sa DiabetEASE server para makuwenta ang resulta, tapos itinatapon na po — maliban na lang po kung sadyang binuksan ng operator ang storage at pumayag po kayo. Kahit po noon, banded age at bilang lang po ang naitatago — hindi po eksaktong edad at wala pong pagkakakilanlan — at may petsa po ng pagbura. Sinusunod po ng disenyo ang Data Privacy Act of 2012."
     },
     {
       "id": "how_to_use",
@@ -439,7 +439,7 @@
         "paano magsimula",
         "saan magsisimula"
       ],
-      "answer": "Buksan po ang Risk assessment mula sa menu. Limang hakbang po: edad at munisipalidad, family history, sintomas, anumang laboratory result na mayroon na kayo, at saka ang pagsusuri bago ang kalabasan. Puwede pong iwanang blangko ang hindi ninyo alam — ituturing po itong unknown, hindi normal."
+      "answer": "Buksan po ninyo ang Risk assessment sa menu. Limang hakbang lang po: edad at munisipalidad, family history, sintomas, kung may laboratory result na kayo, tapos ang review bago lumabas ang resulta. Puwede po ninyong iwanang blangko ang hindi ninyo alam — ituturing po iyong unknown, hindi normal."
     },
     {
       "id": "no_labs",
@@ -455,7 +455,7 @@
         "hindi pa ako nagpa test",
         "wala pang test"
       ],
-      "answer": "Normal lang po iyan, at kaya pa rin ninyong tapusin ang assessment. Kapag walang laboratory value, sasabihin po ng resulta na kulang ang impormasyon — iyon po ang tapat na sagot kaysa manghula. Ang fasting o random blood glucose test po ay mura at madaling makuha, at nasasagot nito ang tanong sa paraang hindi kaya ng form na ito."
+      "answer": "Okay lang po iyan, kaya pa rin po ninyong tapusin ang assessment. Kapag walang laboratory value po, sasabihin ng resulta na kulang ang impormasyon — mas tapat po iyon kaysa manghula. Mura lang po at madaling makuha ang fasting o random blood glucose test, at nasasagot po niyan ang tanong na hindi kayang sagutin ng form na ito."
     },
     {
       "id": "research_objectives",
@@ -472,7 +472,7 @@
         "ano ang layunin",
         "obhetibo"
       ],
-      "answer": "Layunin po ng pag-aaral na dibuhuin, bumuo at suriin ang DiabetEASE: isang multi-parameter na Type 2 diabetes screening, testing centre mapping at decision-support system. Sinusuri po nito ang functional quality sa ilalim ng ISO/IEC 25010, ang katumpakan ng geographic information, at ang user acceptability."
+      "answer": "Layunin po ng pag-aaral na dibuhuin, buuin at suriin ang DiabetEASE: isang multi-parameter na Type 2 diabetes screening, testing centre mapping at decision-support system. Sinusuri po nito ang functional quality sa ilalim ng ISO/IEC 25010, ang katumpakan ng geographic information, at ang user acceptability."
     },
     {
       "id": "research_design",
@@ -487,7 +487,7 @@
         "metodolohiya",
         "paano ginawa ang pag aaral"
       ],
-      "answer": "Gumagamit po ito ng developmental research design, sa pitong yugto: requirements analysis, data acquisition at preprocessing, model development, system development, initial evaluation, usability evaluation at rebisyon, at saka final evaluation at dokumentasyon."
+      "answer": "Developmental research design po ang ginamit, sa pitong yugto: requirements analysis, data acquisition at preprocessing, model development, system development, initial evaluation, usability evaluation at rebisyon, tapos final evaluation at dokumentasyon."
     },
     {
       "id": "who_made_it",
@@ -506,7 +506,7 @@
         "sino nagdevelop",
         "paaralan"
       ],
-      "answer": "Isa po itong senior high school research project sa Libertad National High School sa Surallah, South Cotabato. Walang pong unibersidad, ahensya ng gobyerno, o medical body na nag-eendorso nito, at hindi po ito clinically validated."
+      "answer": "Senior high school research project po ito sa Libertad National High School sa Surallah, South Cotabato. Walang pong unibersidad, ahensya ng gobyerno, o medical body na nag-eendorso nito, at hindi pa po ito clinically validated."
     },
     {
       "id": "limitations",
@@ -523,7 +523,7 @@
         "ano ang hindi kaya",
         "kahinaan"
       ],
-      "answer": "Ang mga pangunahin po: walang na-train na model, kaya walang probability na ibinibigay; walang forecasting, dahil walang longitudinal data; ang mga facility record po ay nakadepende sa fieldwork at maaaring maluma; at hindi po kayang magsagawa ng laboratory test, gumamit ng medical equipment, o magsagawa ng clinical examination ang system. Wala pong anumang output nito ang diagnosis."
+      "answer": "Ito po ang mga pangunahin: wala pong na-train na model, kaya walang probability na ibinibigay; walang forecasting, kasi walang longitudinal data; nakadepende po sa fieldwork ang mga facility record kaya puwedeng maluma; at hindi po kayang mag-laboratory test, gumamit ng medical equipment, o magsagawa ng clinical examination ng system. Wala pong kahit anong output nito ang diagnosis."
     },
     {
       "id": "what_is_candie",
@@ -540,7 +540,7 @@
         "ano ka",
         "ano ang kaya mo"
       ],
-      "answer": "Ako po si Candie, ang health assistant ng DiabetEASE. Sumasagot po ako mula sa nakatakdang listahan ng sinuring paliwanag na isinulat ng research team, kaya hindi po ako gagawa ng sariling medical na pahayag. Kaya ko pong ipaliwanag ang Type 2 diabetes, gabayan kayo sa resultang naitala na ninyo, at tulungan kayong makahanap ng daan sa site. Hindi po ako puwedeng mag-diagnose."
+      "answer": "Ako po si Candie, ang health assistant ng DiabetEASE. Sumasagot lang po ako mula sa nakahandang listahan ng sinuring paliwanag na isinulat ng research team, kaya hindi po ako gagawa ng sarili kong medical na pahayag. Kaya ko pong ipaliwanag ang Type 2 diabetes, gabayan kayo sa resultang naitala ninyo, at tulungan kayong makahanap ng daan sa site. Hindi po ako puwedeng mag-diagnose."
     },
     {
       "id": "cost",
@@ -563,7 +563,7 @@
         "presyo",
         "libre ba"
       ],
-      "answer": "Wala pong presyo ang system na ito, at nagkakaiba-iba po ang bayad bawat pasilidad. Isang bagay pong mabuting malaman: ang primary care package ng PhilHealth — YAKAP na ngayon, dating Konsulta — ay kasama po sa saklaw nitong laboratory test ang fasting blood sugar, glucose tolerance test at HbA1c kapag inutos ng doktor ng inyong rehistradong provider. Magtanong po kayo sa municipal health office kung paano magparehistro."
+      "answer": "Libre po ang system na ito, at iba-iba po ang bayad sa bawat pasilidad. May isa po akong magandang balita: ang primary care package po ng PhilHealth — YAKAP na po ngayon, dating Konsulta — sakop po nito ang fasting blood sugar, glucose tolerance test at HbA1c kapag inutos ng doktor ng rehistradong provider ninyo. Magtanong po kayo sa municipal health office kung paano magparehistro."
     },
     {
       "id": "complications",
@@ -582,7 +582,7 @@
         "bato",
         "mata"
       ],
-      "answer": "Ang blood glucose na matagal nang mataas po ay maaaring makasira sa mata, bato, ugat, puso at mga daluyan ng dugo. Ang pagpapanatili ng glucose na malapit sa target po ay malaki ang naibabawas sa panganib na iyon — kaya mahalaga ang diagnosis at tuluy-tuloy na pag-aalaga. Sa maikling panahon po, ang napakataas na glucose na may ketones ay maaaring magdulot ng diabetic ketoacidosis, na emergency po. Ang doktor po ang namamahala nito, hindi ang system na ito."
+      "answer": "Kapag matagal nang mataas po ang blood sugar, puwede po nitong masira ang mata, bato, nerves, puso at mga ugat. Kapag napanatili po ninyong malapit sa target ang blood sugar, malaki po ang nababawas sa panganib na iyon — kaya mahalaga po ang maagang diagnosis at tuloy-tuloy na pag-aalaga. Sa maikling panahon naman po, kapag napakataas ng blood sugar at may ketones, puwedeng magdulot ng diabetic ketoacidosis, at emergency po iyon. Doktor po ang humahawak niyan, hindi po ang system na ito."
     },
     {
       "id": "philhealth",
@@ -597,7 +597,7 @@
         "accredited",
         "may philhealth ako"
       ],
-      "answer": "Ang primary care package po ng PhilHealth, ang YAKAP (Konsulta ang tawag bago 2025), ay sumasaklaw sa check-up at sa hanay ng laboratory test kasama ang fasting blood sugar, glucose tolerance test at HbA1c, kapag inutos ng doktor ng provider ayon sa pangangailangan. Nagpaparehistro po kayo sa isang accredited provider. Kung walang laboratoryo ang klinikang iyon, maaaring sa partner laboratory gawin ang test — kaya hindi po palaging on site isinasagawa ang test sa isang accredited na pasilidad sa mapa."
+      "answer": "Ang primary care package po ng PhilHealth, ang YAKAP (Konsulta po ang tawag bago 2025), sakop po nito ang check-up at ang ilang laboratory test kasama na ang fasting blood sugar, glucose tolerance test at HbA1c, kapag inutos po ng doktor ng provider ayon sa pangangailangan. Magparehistro po kayo sa isang accredited provider. Kung wala pong laboratoryo ang klinika, puwede pong sa partner laboratory gawin ang test — kaya hindi po laging on site isinasagawa ang test sa accredited na pasilidad sa mapa."
     },
     {
       "id": "screening_criteria",
@@ -618,7 +618,7 @@
         "kailan magpa test",
         "edad para magpa test"
       ],
-      "answer": "Inirerekomenda po ng ADA ang pagpapa-test ng bawat adult mula edad 35, at ang pag-ulit nito kada tatlong taon man lamang habang normal ang resulta. Sa ibaba ng 35, inirerekomenda po ang test sa sinumang may overweight o obesity na may isa man lang risk factor. Ang BMI cut-off po roon ay 23 sa halip na 25 para sa mga may Asian ancestry — kasama po rito ang populasyon ng pag-aaral na ito — at ang Asian ancestry mismo po ay isa sa mga nakalistang risk factor. Sa praktika po, ibig sabihin niyan, karamihan ng adult dito na may BMI na 23 pataas ay dapat magpa-test, anuman ang edad."
+      "answer": "Inirerekomenda po ng ADA na magpa-test ang bawat adult mula edad 35, tapos ulitin kada tatlong taon habang normal ang resulta. Sa baba po ng 35, dapat pong magpa-test ang sinumang overweight o obese na may kahit isang risk factor. Ang BMI cut-off po doon ay 23, hindi 25, para sa mga may Asian ancestry — kasama po rito ang populasyon ng pag-aaral na ito — at ang Asian ancestry mismo po ay isa na sa mga risk factor. Sa praktika po, ibig sabihin, karamihan sa mga adult dito na 23 pataas ang BMI ay dapat nang magpa-test, kahit anong edad."
     },
     {
       "id": "risk_factors",
@@ -635,7 +635,7 @@
         "sino ang delikado",
         "mas mataas ang panganib"
       ],
-      "answer": "Ang mga risk factor pong nakalista ng ADA para sa mas maagang pagpapa-test ay: first-degree relative na may diabetes; high-risk ancestry, kasama ang Asian ancestry; kasaysayan ng cardiovascular disease; mataas na presyon ng dugo na 130/80 pataas, o ginagamot para rito; HDL cholesterol na mas mababa sa 35 mg/dL o triglycerides na mas mataas sa 250; kawalan ng physical activity; polycystic ovary syndrome; diabetes sa nakaraang pagbubuntis; nakaraang resulta sa prediabetes range; at iba pang kondisyong may kaugnayan sa insulin resistance. Sapat na po ang isa, kung ang BMI ay nasa cut-off o mas mataas."
+      "answer": "Ito po ang mga risk factor na nakalista ng ADA para magpa-test nang mas maaga: may first-degree relative na may diabetes; high-risk ancestry, kasama po ang Asian ancestry; may history ng cardiovascular disease; mataas na blood pressure na 130/80 pataas, o ginagamot para dito; HDL cholesterol na mas mababa sa 35 mg/dL o triglycerides na mas mataas sa 250; kulang sa physical activity; polycystic ovary syndrome; nagkaroon ng diabetes noong nagbubuntis; dating resulta na nasa prediabetes range; at iba pang kondisyong may kinalaman sa insulin resistance. Isa lang po ay sapat na, basta nasa cut-off o mas mataas ang BMI."
     }
   ],
   "emergency_token_groups": [

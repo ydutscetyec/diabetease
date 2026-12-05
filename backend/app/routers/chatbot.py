@@ -31,26 +31,26 @@ def _source_name(key: str) -> str:
     return entry["short"] if entry else key
 
 DISCLAIMER = (
-    "Pangkalahatang impormasyon lamang po. Hindi kayang mag-diagnose ni Candie, "
-    "bigyang-kahulugan ang inyong personal na resulta, o magpayo tungkol sa gamot."
+    "Pangkalahatang impormasyon lang po ito. Hindi po kayang mag-diagnose ni "
+    "Candie, basahin ang personal ninyong resulta, o magpayo tungkol sa gamot."
 )
 REFUSAL = (
-    "Hindi ko po kayang sagutin iyan. Ang paggamot, gamot at dosing ng insulin po "
-    "ay desisyon ng doktor, at hindi po ako pinapayagang mag-diagnose ng kahit "
-    "sino. Dalhin po ninyo ang tanong na ito sa doktor o sa inyong municipal "
-    "health office."
+    "Hindi ko po kayang sagutin iyan. Desisyon po ng doktor ang paggamot, gamot "
+    "at dosing ng insulin, at hindi po ako puwedeng mag-diagnose ng kahit sino. "
+    "Itanong po ninyo ito sa doktor o sa municipal health office ninyo."
 )
 NO_MATCH = (
-    "Wala po akong sagot diyan. Kaya ko pong talakayin ang sintomas, HbA1c, mga "
-    "glucose threshold, prediabetes, kung sino ang dapat magpa-test, family "
-    "history, ang testing centre map, at kung paano gumagana ang assessment."
+    "Wala po akong sagot diyan. Pero kaya ko pong pag-usapan ang sintomas, "
+    "HbA1c, mga glucose threshold, prediabetes, kung sino ang dapat magpa-test, "
+    "family history, ang testing centre map, at kung paano gumagana ang "
+    "assessment."
 )
 CLINICAL_DECLINE = (
-    "Wala po akong sinuring sagot sa medikal na tanong na iyan, kaya hindi ko po "
-    "ito masasagot nang maaasahan. Kumonsulta po kayo sa doktor o sa inyong "
-    "municipal health office."
+    "Wala po akong sinuring sagot sa medikal na tanong na iyan, kaya ayokong "
+    "manghula. Magpatingin po kayo sa doktor o sa municipal health office "
+    "ninyo."
 )
-SUGGEST_LEAD = "Hindi ko po eksaktong sakop iyan. Mga kaugnay na paksang kaya kong ipaliwanag:"
+SUGGEST_LEAD = "Hindi ko po masyadong sakop iyan. Pero puwede ko pong ipaliwanag ang mga ito:"
 
 # A question is CLINICAL if it touches disease, the body, tests or results.
 # Clinical questions may only be answered from the reviewed corpus; if retrieval
