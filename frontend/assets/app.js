@@ -1740,9 +1740,30 @@ function buildNav() {
      that person came for it. */
   var Gate = {
     KEY: "diabetease.entered",
+    intended: null,          // where they were heading before the gate
     passed: function () {
       if (Auth.token) return true;
       try { return localStorage.getItem(this.KEY) === "1"; } catch (e) { return true; }
+    },
+    // While the gate is up the sign-in screen is the whole page: no rail, no
+    // top bar, no chat button. Left in place they made it a gate you could
+    // walk around, since the menu was one tap from the dashboard.
+    engage: function (intended) {
+      this.intended = intended && intended !== "account" ? intended : null;
+      document.documentElement.setAttribute("data-gate", "on");
+      if (location.hash !== "#account") location.hash = "#account";
+    },
+    // Passed: drop the gate and go where they were originally heading.
+    release: function (fallback) {
+      this.markPassed();
+      document.documentElement.removeAttribute("data-gate");
+      var target = this.intended || fallback || "dashboard";
+      this.intended = null;
+      location.hash = "#" + target;
+      return target;
+    },
+    isEngaged: function () {
+      return document.documentElement.getAttribute("data-gate") === "on";
     },
     markPassed: function () {
       try { localStorage.setItem(this.KEY, "1"); } catch (e) { }
@@ -2574,6 +2595,12 @@ function buildNav() {
     });
 
     window.addEventListener("hashchange", function () {
+      // Typing a hash, or using back, must not step around the gate.
+      if (Gate.isEngaged() && location.hash !== "#account") {
+        Gate.intended = location.hash.replace(/^#/, "") || Gate.intended;
+        location.replace("#account");
+        return;
+      }
       show((location.hash || "#dashboard").replace(/^#/, ""));
     });
 
@@ -2764,8 +2791,7 @@ function buildNav() {
     // The guest route is the honest default: nothing on this site needs an
     // account except the staff tools.
     $("guestBtn").addEventListener("click", function () {
-      Gate.markPassed();
-      location.hash = "#dashboard";
+      Gate.release("dashboard");
       if (Onboard.shouldShow()) setTimeout(function () { Onboard.open(0); }, 300);
     });
     setAuthMode("login");
@@ -2782,9 +2808,10 @@ function buildNav() {
       Api.call(path, { method: "POST", body: JSON.stringify(payload) })
         .then(function (b) {
           Auth.set(b.token, username, b.role);
-          Gate.markPassed();
           $("authPass").value = "";
           st.textContent = "Signed in as " + username + " (" + b.role + ").";
+          if (Gate.isEngaged()) { Gate.release("dashboard"); }
+          else { Gate.markPassed(); }
           RENDER.account();
         })
         .catch(function (err) {
@@ -3030,8 +3057,8 @@ function buildNav() {
       .then(function () { bootMsg("Loading assistant"); return loadChatTopics(); })
       .catch(function () { /* every step already handles its own failure */ })
       .then(function () {
-        var gated = !location.hash && !Gate.passed();
-        if (gated) { location.hash = "#account"; }
+        var gated = !Gate.passed();
+        if (gated) { Gate.engage((location.hash || "").replace(/^#/, "")); }
         show((location.hash || "#dashboard").replace(/^#/, ""));
         // a flash of spinner is worse than a beat of it; hold ~500ms minimum
         var wait = Math.max(0, 500 - (Date.now() - started));

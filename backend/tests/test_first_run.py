@@ -45,16 +45,36 @@ def test_storage_failure_lets_the_visitor_through():
     )
 
 
-def test_boot_sends_a_new_visitor_to_the_sign_in_screen():
+def test_boot_gates_every_view_not_just_the_hashless_one():
+    """A gate with the rail and top bar still on screen is one you walk
+    around: the menu sat one tap from the dashboard."""
     boot = JS[JS.index("var gated ="):][:400]
-    assert '!location.hash && !Gate.passed()' in boot, "the gate condition is wrong"
-    assert 'location.hash = "#account"' in boot
+    assert "var gated = !Gate.passed();" in boot, "the gate condition is wrong"
+    assert "Gate.engage(" in boot
 
 
-def test_a_deep_link_is_honoured_over_the_gate():
-    """Someone following a link to the map came for the map."""
-    boot = JS[JS.index("var gated ="):][:200]
-    assert "!location.hash" in boot, "a hash must disable the gate"
+def test_the_gate_cannot_be_stepped_around_with_the_hash():
+    """Typing #dashboard, or pressing back, must not get past it."""
+    router = JS[JS.index('window.addEventListener("hashchange"'):][:600]
+    assert "Gate.isEngaged()" in router, "the router does not consult the gate"
+    assert 'location.replace("#account")' in router, (
+        "use replace, not assign: assign leaves a history entry to go back to"
+    )
+
+
+def test_a_deep_link_is_remembered_and_restored_after_the_gate():
+    """Someone following a link to the map still came for the map. Gating it
+    is right; losing it is not."""
+    gate = _gate()
+    assert "intended" in gate, "the intended destination is not kept"
+    engage = gate[gate.index("engage: function"):]
+    assert 'intended !== "account"' in engage, (
+        "the sign-in screen itself must not become the destination"
+    )
+    release = gate[gate.index("release: function"):]
+    assert "this.intended || fallback" in release, (
+        "release must prefer where they were heading"
+    )
 
 
 def test_onboarding_does_not_open_over_the_sign_in_screen():
@@ -65,16 +85,31 @@ def test_onboarding_does_not_open_over_the_sign_in_screen():
     assert "!gated" in cond, "onboarding must wait until the gate is passed"
 
 
-def test_continuing_as_a_guest_passes_the_gate_and_starts_onboarding():
+def test_continuing_as_a_guest_releases_the_gate_and_starts_onboarding():
     handler = JS[JS.index('$("guestBtn").addEventListener'):][:420]
-    assert "Gate.markPassed()" in handler, "guests would be gated again next visit"
-    assert 'location.hash = "#dashboard"' in handler
+    assert 'Gate.release("dashboard")' in handler, "guests would stay gated"
     assert "Onboard.open(0)" in handler, "the guest never gets the tour otherwise"
 
 
-def test_signing_in_passes_the_gate():
-    submit = JS[JS.index('$("authForm").addEventListener("submit"'):][:1400]
+def test_signing_in_releases_the_gate():
+    submit = JS[JS.index('$("authForm").addEventListener("submit"'):][:1500]
     success = submit[submit.index("Auth.set(b.token"):]
-    assert "Gate.markPassed()" in success[:300], (
-        "a signed-in visitor who signs out would meet the gate again"
+    assert "Gate.release(" in success[:400] or "Gate.markPassed()" in success[:400], (
+        "a signed-in visitor would stay on the sign-in screen"
+    )
+
+
+CSS = (Path(__file__).resolve().parents[2] / "frontend" / "assets" / "styles.css").read_text(
+    encoding="utf-8"
+)
+
+
+def test_the_gated_page_hides_every_way_out():
+    """The screenshot that prompted this: the sign-in screen with the rail,
+    the top bar and the chat button all still on it."""
+    block = CSS[CSS.index('gated first run'):]
+    for selector in (".rail", ".topbar", ".chatfab", ".sitefoot"):
+        assert f':root[data-gate="on"] {selector}' in block, f"{selector} is still reachable"
+    assert ':root[data-gate="on"] #v-account > :not(.auth-screen)' in block, (
+        "the role table and admin panel are not part of signing in"
     )

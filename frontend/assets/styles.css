@@ -2304,3 +2304,24 @@ h1, h2, h3 { color: var(--text); }
 .topic-cue{display:inline-flex; align-items:center; gap:var(--s-3);
   font-size:.8rem; font-weight:600; color:var(--green-ink)}
 .topic-cue::after{content:"→"}
+
+/* ---------------------------------------------------- gated first run
+   Until a visitor signs in or chooses to continue as a guest, the sign-in
+   screen is the whole page. Leaving the rail, the top bar and the chat
+   button on screen made it a gate you could simply walk around: the menu
+   was right there, one tap from the dashboard. */
+:root[data-gate="on"] .rail,
+:root[data-gate="on"] .topbar,
+:root[data-gate="on"] .chatfab,
+:root[data-gate="on"] .chatpanel,
+:root[data-gate="on"] .sitefoot{display:none}
+
+:root[data-gate="on"] .main{margin-left:0}
+:root[data-gate="on"] .work{padding:0; max-width:none}
+
+/* Only the card. The role table and the admin panel live in this view too
+   and are not part of signing in. */
+:root[data-gate="on"] #v-account > :not(.auth-screen){display:none}
+:root[data-gate="on"] .auth-screen{
+  min-height:100dvh; align-items:center; padding:var(--s-6)}
+:root[data-gate="on"] .pagehead{display:none}
