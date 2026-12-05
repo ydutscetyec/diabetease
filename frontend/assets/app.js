@@ -587,6 +587,33 @@ function buildNav() {
         return ["high", "At or above the diagnostic threshold (200 mg/dL)"];
       }
     },
+    // The glucose test type select offers this and the scale table did not
+    // have it, so picking "2-hour value" crashed renderScale on an undefined
+    // spec and then crashed renderResult on undefined.label -- which the page
+    // reported as "could not reach the server".
+    //
+    // Cut-offs are the backend's own: two_hour_glucose_intermediate_low_mgdl
+    // (140) and two_hour_glucose_diagnostic_mgdl (200) in triage.py. Nothing
+    // here is a new clinical number.
+    two_hour: {
+      label: "2-hour plasma glucose (glucose tolerance test)", unit: "mg/dL",
+      min: 40, max: 320, dp: 0,
+      bands: [
+        { from: 40, to: 70, cls: "low", name: "Below normal" },
+        { from: 70, to: 140, cls: "normal", name: "Normal" },
+        { from: 140, to: 200, cls: "mid", name: "Intermediate" },
+        { from: 200, to: 320, cls: "high", name: "Diabetes range" }
+      ],
+      ticks: [70, 140, 200],
+      note: "Measured two hours into a 75 g oral glucose tolerance test. Source: ADA Standards of Care 2026.",
+      read: function (v) {
+        if (v < 54) return ["low", "Clinically significant low (below 54 mg/dL)"];
+        if (v < 70) return ["low", "Below normal (under 70 mg/dL)"];
+        if (v < 140) return ["normal", "Normal 2-hour range (under 140 mg/dL)"];
+        if (v < 200) return ["mid", "Intermediate range (140–199 mg/dL)"];
+        return ["high", "At or above the diagnostic threshold (200 mg/dL)"];
+      }
+    },
     hba1c: {
       label: "HbA1c", unit: "%", min: 3, max: 10, dp: 1,
       bands: [

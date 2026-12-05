@@ -340,7 +340,10 @@ def speech(body: dict):
                             "only Candie's reviewed answers can be spoken aloud")
     audio = tts.synthesize(text)
     if not audio:
-        raise HTTPException(status.HTTP_502_BAD_GATEWAY, "the speech service did not answer")
+        why = tts.last_error()
+        raise HTTPException(status.HTTP_502_BAD_GATEWAY,
+                            "the speech service did not answer"
+                            + (f" ({why})" if why else ""))
     return Response(content=audio, media_type="audio/wav",
                     headers={"Cache-Control": "private, max-age=86400"})
 

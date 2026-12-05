@@ -52,6 +52,15 @@ _LOCK = threading.Lock()
 
 _SPEAKABLE: frozenset[str] | None = None
 
+# Why the last synthesis failed, so a 502 can say something useful. The key
+# never appears in it: it travels in a header, and only the upstream status
+# and message are kept.
+_LAST_ERROR: str | None = None
+
+
+def last_error() -> str | None:
+    return _LAST_ERROR
+
 
 def _norm(text: str) -> str:
     return " ".join(str(text).split())
@@ -131,6 +140,13 @@ def wav_from_pcm(pcm: bytes) -> bytes:
     return out.getvalue()
 
 
+def _set_error(msg: str | None) -> None:
+    global _LAST_ERROR
+    _LAST_ERROR = msg
+    if msg:
+        log.warning("tts: synthesis failed (%s); the page uses the browser voice", msg)
+
+
 def _cache_key(text: str, s) -> str:
     raw = "\x00".join([_norm(text), s.tts_model, s.tts_voice, s.tts_language, s.tts_style])
     return hashlib.sha256(raw.encode("utf-8")).hexdigest()
@@ -174,12 +190,25 @@ def synthesize(text: str) -> bytes | None:
         parts = r.json()["candidates"][0]["content"]["parts"]
         inline = next(p["inlineData"] for p in parts if "inlineData" in p)
         pcm = base64.b64decode(inline["data"])
+    except httpx.HTTPStatusError as exc:
+        # Google puts the actionable part in the body: an unknown model, a
+        # rejected key, a quota. A bare "502" sent the last report round in
+        # circles, so keep the reason.
+        reason = ""
+        try:
+            reason = str(exc.response.json().get("error", {}).get("message", ""))[:300]
+        except Exception:                          # noqa: BLE001
+            reason = (exc.response.text or "")[:300]
+        _set_error(f"HTTP {exc.response.status_code}: {reason}".strip())
+        return None
     except Exception as exc:                      # noqa: BLE001 - never break the reply
-        log.warning("tts: synthesis failed (%s); the page will use the browser voice", exc)
+        _set_error(f"{type(exc).__name__}: {exc}"[:300])
         return None
 
     if not pcm:
+        _set_error("the service returned no audio")
         return None
+    _set_error(None)
     wav = wav_from_pcm(pcm)
     with _LOCK:
         if len(_CACHE) >= _CACHE_MAX:

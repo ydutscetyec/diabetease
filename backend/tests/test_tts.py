@@ -267,3 +267,55 @@ def test_the_service_refuses_foreign_text_even_with_a_key(configured, monkeypatc
                         lambda *a, **k: (called.append(1), _audio_reply())[1])
     assert tts.synthesize("My fasting glucose was 180 and I live in Surallah") is None
     assert not called, "a patient's own words were sent to the speech service"
+
+
+# --------------------------------------------- why a failure happened
+
+class _ErrReply(_Reply):
+    """Enough of httpx.Response for raise_for_status to carry a body."""
+    def __init__(self, status_code, payload=None, text=""):
+        super().__init__(payload or {}, status_code)
+        self.text = text
+
+    def raise_for_status(self):
+        import httpx as _h
+        raise _h.HTTPStatusError("boom", request=None, response=self)
+
+
+def test_an_upstream_rejection_keeps_the_reason(configured, monkeypatch):
+    """A bare 502 sent the last round of diagnosis in circles. Google puts the
+    actionable part -- unknown model, rejected key, quota -- in the body."""
+    monkeypatch.setattr(tts.httpx, "post", lambda *a, **k: _ErrReply(
+        404, {"error": {"message": "models/gemini-x is not found for API version v1beta"}}))
+    assert tts.synthesize(CORPUS["topics"][0]["answer"]) is None
+    why = tts.last_error()
+    assert "404" in why and "not found" in why, why
+
+
+def test_the_endpoint_passes_the_reason_through(client, monkeypatch):
+    monkeypatch.setenv("TTS_API_KEY", "test-key")
+    get_settings.cache_clear()
+    monkeypatch.setattr(tts.httpx, "post", lambda *a, **k: _ErrReply(
+        429, {"error": {"message": "Quota exceeded"}}))
+    r = client.post("/api/v1/chat/speech",
+                    json={"text": CORPUS["topics"][0]["answer"]})
+    assert r.status_code == 502
+    assert "Quota exceeded" in r.json()["detail"], r.text
+
+
+def test_the_reason_never_contains_the_key(configured, monkeypatch):
+    """The key lives in a header. It must not reach a reader through an error."""
+    monkeypatch.setattr(tts.httpx, "post", lambda *a, **k: _ErrReply(
+        400, {"error": {"message": "API key not valid. Pass a valid API key."}}))
+    tts.synthesize(CORPUS["topics"][0]["answer"])
+    assert "test-key" not in (tts.last_error() or "")
+
+
+def test_a_success_clears_a_previous_reason(configured, monkeypatch):
+    monkeypatch.setattr(tts.httpx, "post", lambda *a, **k: _ErrReply(500))
+    tts.synthesize(CORPUS["topics"][0]["answer"])
+    assert tts.last_error()
+    tts._CACHE.clear()
+    monkeypatch.setattr(tts.httpx, "post", lambda *a, **k: _audio_reply())
+    assert tts.synthesize(CORPUS["topics"][1]["answer"])
+    assert tts.last_error() is None
