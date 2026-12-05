@@ -94,7 +94,10 @@
   --sh-2:0 2px 6px rgba(58,30,43,.08), 0 10px 22px rgba(58,30,43,.09);
 
   --font:"Inter", system-ui, -apple-system, "Segoe UI", sans-serif;
-  --font-head:"Fredoka", "Inter", system-ui, sans-serif;
+  /* One family throughout, matching AGRISCAN's typography. --font-head is
+     kept as a token rather than removed: ~8 rules reference it, and a
+     display face can be reinstated here in one line. */
+  --font-head:"Inter", system-ui, -apple-system, "Segoe UI", sans-serif;
 
   --rail:264px;
   --rail-collapsed:72px;
@@ -719,7 +722,10 @@ body{
    asking for 16. Needs real specificity to beat .card + .card. */
 .grid > .card + .card{margin-top:0}
 
-h1,h2,h3,h4{font-family:var(--font-head); font-weight:600; line-height:1.25; margin:0 0 var(--s-4)}
+/* 700 and a slight negative tracking: Fredoka carried a heading at 600 on
+   its own shapes, Inter does not and reads thin at the same weight. */
+h1,h2,h3,h4{font-family:var(--font-head); font-weight:700; letter-spacing:-.011em;
+            line-height:1.25; margin:0 0 var(--s-4)}
 h1{font-size:1.5rem; letter-spacing:-.01em}
 h2{font-size:1.18rem}
 h3{font-size:1rem}
