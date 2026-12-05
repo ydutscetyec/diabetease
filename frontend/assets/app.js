@@ -88,7 +88,10 @@
       }, function (err) { clearTimeout(timer); throw err; });
     },
     describe: function (err) {
-      if (err && err.name === "AbortError") return "The server took too long to answer. Check that the backend is running, then try again.";
+      if (err && (err.name === "AbortError" || err.name === "TimeoutError")) {
+        return "The server took too long to answer. It may be starting up after being "
+             + "idle. Try again in a few seconds — nothing you entered was lost.";
+      }
       if (err && err.status === 422) {
         var f = (err.body && err.body.fields) || [];
         return f.length
@@ -100,7 +103,15 @@
       if (err && err.status === 503) return "Accounts are not enabled on this server. Set SECRET_KEY in backend/.env and restart it.";
       if (err && err.status === 404) return "That endpoint does not exist on the running server. The backend may be an older version than this page.";
       if (err && err.status) return "The server returned an error (" + err.status + ").";
-      return "Could not reach the DiabetEASE server. Confirm it is running on the expected address.";
+      if (typeof navigator !== "undefined" && navigator.onLine === false) {
+        return "Your device is offline. Reconnect and try again — nothing you entered was lost.";
+      }
+      // Seen most often on a host that sleeps when idle: the first request
+      // after a quiet spell has to wait for it to start up. Telling a patient
+      // to "confirm the server is running on the expected address" is
+      // developer text in front of the wrong person.
+      return "The connection to the DiabetEASE server dropped. It may be waking up after "
+           + "being idle. Wait a few seconds and try again — nothing you entered was lost.";
     }
   };
 
@@ -2223,8 +2234,14 @@ function buildNav() {
 
   function renderResultError(err) {
     var host = $("resultBody"); clear(host);
-    var n = note("warn", "No result could be produced", Api.describe(err));
-    n.appendChild(el("p", null, "Nothing you entered was lost. Go back and submit again once the connection is working."));
+    var detail = Api.describe(err);
+    var n = note("warn", "No result could be produced", detail);
+    // Api.describe already reassures on the connection failures. Repeating it
+    // here printed "nothing you entered was lost" twice in the same box.
+    if (detail.indexOf("nothing you entered was lost") < 0) {
+      n.appendChild(el("p", null,
+        "Nothing you entered was lost. Go back and submit again."));
+    }
     host.appendChild(n);
     var row = el("div", "btnrow");
     var a = el("a", "btn btn-primary", "Back to the assessment"); a.href = "#assess";
@@ -2236,7 +2253,24 @@ function buildNav() {
     var btn = $("nextBtn");
     btn.disabled = true; $("backBtn").disabled = true;
     btn.textContent = "Checking…";
-    Api.call("/api/v1/assessments", { method: "POST", body: JSON.stringify(data) })
+    // A host that sleeps when idle takes 30-60s to answer its first request,
+    // and filling in five steps is long enough for it to fall asleep. The
+    // "Connected" pill was set at page load and says nothing about now.
+    //
+    // Wake it with a cheap GET first, so the cold start is spent on /health
+    // rather than on the submission. A retry of the POST is deliberately not
+    // automatic: with storage enabled it would file the assessment twice.
+    var slow = setTimeout(function () { btn.textContent = "Waking the server…"; }, 2500);
+    var warm = Api.call("/health", {}, 60000)
+      .then(function (h) { Store.health = h; })
+      .catch(function () { /* the POST reports the failure properly */ });
+
+    warm.then(function () {
+      clearTimeout(slow);
+      btn.textContent = "Checking…";
+      return Api.call("/api/v1/assessments",
+                      { method: "POST", body: JSON.stringify(data) }, 45000);
+    })
       .then(function (body) {
         Store.lastResult = body;
         Store.lastInputs = data;
@@ -2250,7 +2284,13 @@ function buildNav() {
         renderResult(body);
         location.hash = "#results";
       })
-      .catch(function (err) { renderResultError(err); location.hash = "#results"; })
+      .catch(function (err) {
+        renderResultError(err);
+        location.hash = "#results";
+        // The pill was last set at page load; if the call just failed it is
+        // lying. Re-check so the header agrees with what the page says.
+        if (!err || !err.status) pingHealth();
+      })
       .then(function () {
         btn.disabled = false; $("backBtn").disabled = step === 1;
         paintSteps();
