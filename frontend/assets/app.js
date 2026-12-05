@@ -1722,10 +1722,26 @@ function buildNav() {
     supported: typeof window.speechSynthesis !== "undefined",
     voice: null,
     pickVoice: function () {
-      var voices = window.speechSynthesis.getVoices() || [];
+      return Voice.choose(window.speechSynthesis.getVoices() || []);
+    },
+    // Separated from pickVoice so the ranking can be tested against the voice
+    // lists real devices ship, without a speech engine.
+    choose: function (voices) {
       if (!voices.length) return null;
-      var english = voices.filter(function (v) { return /^en/i.test(v.lang); });
-      if (!english.length) english = voices;
+
+      // Candie speaks Taglish, so a Filipino voice comes first. This filtered
+      // to /^en/ and discarded fil-PH and tl-PH outright, which meant an
+      // American voice read "Kumusta po" aloud on every device -- the accent
+      // was wrong even though the text was right.
+      var lang = function (v) { return String(v.lang || "").replace("_", "-"); };
+      var pool = voices.filter(function (v) { return /^(fil|tl)\b/i.test(lang(v)); });
+      if (!pool.length) {
+        // Philippine English next: still a local accent reading local words.
+        pool = voices.filter(function (v) { return /^en-PH/i.test(lang(v)); });
+      }
+      if (!pool.length) pool = voices.filter(function (v) { return /^en/i.test(lang(v)); });
+      if (!pool.length) pool = voices;
+      var english = pool;
 
       // Name lists cover the voices Windows, macOS, Android and Chrome actually
       // ship. "Andrew" was missing and is a standard Windows Natural voice, so a
@@ -1743,8 +1759,9 @@ function buildNav() {
         // "Natural" voice would win, which is not the voice Candie should have.
         if (!male && /natural|premium|online|enhanced|neural/i.test(v.name)) score += 20;
         if (/local|default/i.test(v.name)) score -= 5;
-        if (/en[-_]PH/i.test(v.lang)) score += 10;
-        if (/en[-_](GB|AU)/i.test(v.lang)) score += 4;
+        // Locale preference is settled by the pool above. A British or
+        // Australian accent is no closer to Candie than an American one, so
+        // the old en-GB/en-AU bonus is gone.
         if (v.localService) score += 2;
         return { v: v, score: score, male: male };
       }).sort(function (a, b) { return b.score - a.score; });
@@ -1775,6 +1792,10 @@ function buildNav() {
   if (typeof window.speechSynthesis !== "undefined") {
     window.speechSynthesis.onvoiceschanged = function () { Voice.voice = Voice.pickVoice(); };
   }
+
+  // Test seam. Voice.choose is pure, so the ranking can be checked against the
+  // voice lists Windows, Android and macOS actually ship, with no engine.
+  window.__candieChooseVoice = Voice.choose;
 
   /* ====================================================== assessment */
   var step = 1, MAXSTEP = 5, data = {};
@@ -2702,7 +2723,7 @@ function buildNav() {
       if (!Voice.on) {
         Voice.stop();
       } else {
-        Voice.speak("Voice is on. I will read my answers aloud.");
+        Voice.speak("Bukas na po ang boses ko. Babasahin ko po nang malakas ang mga sagot ko.");
         // The ring marks that speech is in progress, not that it is enabled.
         var btn = this;
         setTimeout(function () { btn.classList.remove("voicepulse"); }, 2600);
