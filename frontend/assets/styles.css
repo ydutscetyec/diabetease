@@ -2321,7 +2321,22 @@ h1, h2, h3 { color: var(--text); }
 
 /* Only the card. The role table and the admin panel live in this view too
    and are not part of signing in. */
-:root[data-gate="on"] #v-account > :not(.auth-screen){display:none}
+:root[data-gate="on"] #v-account > :not(.account-cols),
+:root[data-gate="on"] .account-cols > :not(.auth-screen){display:none}
+:root[data-gate="on"] .account-cols{display:block; max-width:none; margin:0}
 :root[data-gate="on"] .auth-screen{
   min-height:100dvh; align-items:center; padding:var(--s-6)}
 :root[data-gate="on"] .pagehead{display:none}
+
+
+/* ------------------------------------------------- account page, ungated
+   Signed in or arriving from the menu, this page is not a gate: the card
+   and the role table sit side by side instead of the card floating centred
+   above a half-width table with dead space beside it. */
+.account-cols{display:grid; gap:var(--s-7); align-items:start;
+  max-width:960px; margin:0 auto}
+.account-cols .auth-screen{padding:0}
+.account-cols .auth-card{max-width:none}
+@media (min-width:900px){
+  .account-cols{grid-template-columns:minmax(0,420px) minmax(0,1fr)}
+}

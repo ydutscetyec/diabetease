@@ -110,6 +110,9 @@ def test_the_gated_page_hides_every_way_out():
     block = CSS[CSS.index('gated first run'):]
     for selector in (".rail", ".topbar", ".chatfab", ".sitefoot"):
         assert f':root[data-gate="on"] {selector}' in block, f"{selector} is still reachable"
-    assert ':root[data-gate="on"] #v-account > :not(.auth-screen)' in block, (
-        "the role table and admin panel are not part of signing in"
+    assert ':root[data-gate="on"] .account-cols > :not(.auth-screen)' in block, (
+        "the role table is not part of signing in"
+    )
+    assert ':root[data-gate="on"] #v-account > :not(.account-cols)' in block, (
+        "the admin panel is not part of signing in"
     )
