@@ -38,7 +38,19 @@ class Settings:
         # the browser's own engine, which reads Taglish badly on a device with
         # no Filipino voice but costs nothing and needs no network.
         self.tts_api_key = os.getenv("TTS_API_KEY", "") or os.getenv("GEMINI_API_KEY", "")
-        self.tts_model = os.getenv("TTS_MODEL", "gemini-3.1-flash-tts-preview")
+        # Google's TTS model codes end in "-preview-tts", not "-tts-preview".
+        # The first guess here had the suffix reversed, which the API rejects
+        # as an unknown model -- the 502 on /api/v1/chat/speech.
+        self.tts_model = os.getenv("TTS_MODEL", "gemini-3.1-flash-preview-tts")
+        # Tried in order if the configured model is rejected as unknown. 2.5
+        # Flash is the documented, generally available TTS code, so it is the
+        # floor: a newer preview may not be enabled for a given key.
+        self.tts_model_fallbacks = [
+            m.strip() for m in os.getenv(
+                "TTS_MODEL_FALLBACKS",
+                "gemini-2.5-flash-preview-tts,gemini-2.5-pro-preview-tts"
+            ).split(",") if m.strip()
+        ]
         self.tts_voice = os.getenv("TTS_VOICE", "Zephyr")
         self.tts_language = os.getenv("TTS_LANGUAGE", "en-US")
         self.tts_style = os.getenv("TTS_STYLE", "Read aloud in a warm, welcoming tone.")

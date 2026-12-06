@@ -23,8 +23,13 @@ services:
   # Filipino voice. Set TTS_API_KEY in the dashboard to switch it on.
   - key: TTS_API_KEY
     sync: false
+  # Google's codes end in "-preview-tts", not "-tts-preview".
   - key: TTS_MODEL
-    value: "gemini-3.1-flash-tts-preview"
+    value: "gemini-3.1-flash-preview-tts"
+  # Tried in order if the model above is rejected as unknown, so a preview
+  # that is not enabled for this key still gets a voice.
+  - key: TTS_MODEL_FALLBACKS
+    value: "gemini-2.5-flash-preview-tts,gemini-2.5-pro-preview-tts"
   - key: TTS_VOICE
     value: "Zephyr"
   - key: TTS_LANGUAGE

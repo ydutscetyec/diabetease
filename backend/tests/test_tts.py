@@ -19,6 +19,7 @@ from __future__ import annotations
 
 import base64
 import json
+import re
 import struct
 from pathlib import Path
 
@@ -37,10 +38,12 @@ CORPUS = json.loads(
 def _clear():
     tts._CACHE.clear()
     tts._SPEAKABLE = None
+    tts._WORKING_MODEL = None
     get_settings.cache_clear()
     yield
     tts._CACHE.clear()
     tts._SPEAKABLE = None
+    tts._WORKING_MODEL = None
     get_settings.cache_clear()
 
 
@@ -119,7 +122,10 @@ def test_health_reports_the_voice(client):
 
 
 def test_the_configured_defaults_match_what_was_asked_for(configured):
-    assert configured.tts_model == "gemini-3.1-flash-tts-preview"
+    # Google's codes end in "-preview-tts". The first attempt reversed the
+    # suffix, which the API rejects as an unknown model.
+    assert configured.tts_model == "gemini-3.1-flash-preview-tts"
+    assert configured.tts_model.endswith("-preview-tts")
     assert configured.tts_voice == "Zephyr"
     assert "warm" in configured.tts_style.lower()
 
@@ -173,7 +179,7 @@ def test_a_successful_call_returns_wav(configured, monkeypatch):
     out = tts.synthesize(CORPUS["topics"][0]["answer"])
     assert out and out[:4] == b"RIFF"
 
-    assert "gemini-3.1-flash-tts-preview:generateContent" in sent["url"]
+    assert "gemini-3.1-flash-preview-tts:generateContent" in sent["url"]
     assert sent["headers"]["x-goog-api-key"] == "test-key"
     cfg = sent["body"]["generationConfig"]
     assert cfg["responseModalities"] == ["AUDIO"]
@@ -250,7 +256,11 @@ def test_the_page_falls_back_to_the_browser_voice():
     speak = JS[JS.index("speak: function (text)"):][:1500]
     assert "serverVoice()" in speak
     assert "browserSpeak" in speak, "no fallback path"
-    assert ".catch(function () {" in speak, "a failed fetch would be silent"
+    assert re.search(r'\.catch\(function \(err\)', speak), "a failed fetch would be silent"
+    assert "console.warn" in speak, (
+        "the reason must reach the console: the fallback is silent for the "
+        "reader, which leaves nothing to diagnose from"
+    )
 
 
 def test_turning_the_voice_off_stops_hosted_audio_too():
@@ -319,3 +329,73 @@ def test_a_success_clears_a_previous_reason(configured, monkeypatch):
     monkeypatch.setattr(tts.httpx, "post", lambda *a, **k: _audio_reply())
     assert tts.synthesize(CORPUS["topics"][1]["answer"])
     assert tts.last_error() is None
+
+
+# ------------------------------------------- falling back between models
+
+def test_an_unknown_model_falls_through_to_the_next_candidate(configured, monkeypatch):
+    """Model codes move between previews, and a preview enabled for one key
+    may not be for another. The shipped default was itself wrong -- suffix
+    reversed -- and the only symptom was a 502."""
+    tried = []
+
+    def post(url, headers=None, json=None, timeout=None):
+        model = url.rsplit("/", 1)[-1].split(":")[0]
+        tried.append(model)
+        if model.startswith("gemini-3.1"):
+            return _ErrReply(404, {"error": {"message":
+                f"models/{model} is not found for API version v1beta"}})
+        return _audio_reply()
+
+    monkeypatch.setattr(tts.httpx, "post", post)
+    assert tts.synthesize(CORPUS["topics"][0]["answer"])
+    assert tried[0] == "gemini-3.1-flash-preview-tts"
+    assert tried[1] == "gemini-2.5-flash-preview-tts", tried
+    assert tts.working_model() == "gemini-2.5-flash-preview-tts"
+
+
+def test_the_working_model_is_reused_on_the_next_call(configured, monkeypatch):
+    """Otherwise every answer pays for a rejected request first."""
+    tried = []
+
+    def post(url, headers=None, json=None, timeout=None):
+        model = url.rsplit("/", 1)[-1].split(":")[0]
+        tried.append(model)
+        if model.startswith("gemini-3.1"):
+            return _ErrReply(404, {"error": {"message": "is not found"}})
+        return _audio_reply()
+
+    monkeypatch.setattr(tts.httpx, "post", post)
+    tts.synthesize(CORPUS["topics"][0]["answer"])
+    tts.synthesize(CORPUS["topics"][1]["answer"])
+    assert tried.count("gemini-3.1-flash-preview-tts") == 1, tried
+
+
+@pytest.mark.parametrize(
+    "status_code,message",
+    [(400, "API key not valid. Pass a valid API key."),
+     (429, "Quota exceeded for quota metric"),
+     (403, "Permission denied")],
+)
+def test_a_real_failure_does_not_walk_the_whole_list(configured, monkeypatch,
+                                                     status_code, message):
+    """A bad key or an exhausted quota fails the same way whichever model is
+    named. Retrying each one would bill three failures and bury the reason."""
+    tried = []
+
+    def post(url, headers=None, json=None, timeout=None):
+        tried.append(url)
+        return _ErrReply(status_code, {"error": {"message": message}})
+
+    monkeypatch.setattr(tts.httpx, "post", post)
+    assert tts.synthesize(CORPUS["topics"][0]["answer"]) is None
+    assert len(tried) == 1, f"tried {len(tried)} models for a {status_code}"
+    assert message[:20] in (tts.last_error() or "")
+
+
+def test_status_reports_the_model_that_actually_answered(configured, monkeypatch):
+    monkeypatch.setattr(tts.httpx, "post", lambda url, **k:
+                        _ErrReply(404, {"error": {"message": "is not found"}})
+                        if "3.1" in url else _audio_reply())
+    tts.synthesize(CORPUS["topics"][0]["answer"])
+    assert tts.status()["model"] == "gemini-2.5-flash-preview-tts"

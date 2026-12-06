@@ -97,7 +97,15 @@
                                       options.headers || {});
       return fetch(Api.base() + path, options).then(function (res) {
         clearTimeout(timer);
-        if (!res.ok) { var e = new Error("speech failed"); e.status = res.status; throw e; }
+        if (!res.ok) {
+          // The server puts the upstream reason in detail. Without reading it
+          // the console shows a bare 502 and says nothing about why.
+          return res.json().catch(function () { return {}; }).then(function (b) {
+            var e = new Error(b.detail || "speech failed");
+            e.status = res.status;
+            throw e;
+          });
+        }
         return res.blob();
       }, function (err) { clearTimeout(timer); throw err; });
     },
@@ -1965,7 +1973,14 @@ function buildNav() {
           el.onended = el.onerror = function () { URL.revokeObjectURL(url); };
           self.audio = el;
           return el.play();
-        }).catch(function () {
+        }).catch(function (err) {
+          // Falling back silently is right for the reader and useless for
+          // anyone diagnosing it. The reason belongs in the console.
+          try {
+            console.warn("[DiabetEASE] hosted voice unavailable:",
+                         (err && err.status) || "no status",
+                         (err && err.message) || err);
+          } catch (e) { }
           self.browserSpeak(raw);                     // 403, 502, offline: fall back
         });
         return;

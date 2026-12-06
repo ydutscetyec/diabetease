@@ -116,7 +116,7 @@ def status() -> dict:
                 "detail": "No TTS key configured; the page uses the browser voice."}
     return {
         "available": True,
-        "model": s.tts_model,
+        "model": _WORKING_MODEL or s.tts_model,
         "voice": s.tts_voice,
         "language": s.tts_language,
         "detail": "Candie's reviewed answers are spoken by a hosted voice. "
@@ -138,6 +138,44 @@ def wav_from_pcm(pcm: bytes) -> bytes:
     out.write(struct.pack("<I", len(pcm)))
     out.write(pcm)
     return out.getvalue()
+
+
+_WORKING_MODEL: str | None = None
+
+
+def _remember_model(model: str) -> None:
+    global _WORKING_MODEL
+    _WORKING_MODEL = model
+
+
+def working_model() -> str | None:
+    return _WORKING_MODEL
+
+
+def _is_unknown_model(exc: httpx.HTTPStatusError) -> bool:
+    """Only an unknown or unavailable model is worth retrying with another
+    code. A rejected key or an exhausted quota fails the same way whichever
+    model is named, and walking the list would just bill three failures."""
+    if exc.response.status_code not in (400, 404):
+        return False
+    try:
+        msg = str(exc.response.json().get("error", {}).get("message", ""))
+    except Exception:                              # noqa: BLE001
+        msg = exc.response.text or ""
+    low = msg.lower()
+    return "not found" in low or "not supported" in low or "unknown" in low
+
+
+def _call(model: str, body: dict, s) -> bytes:
+    r = httpx.post(
+        ENDPOINT.format(model=model),
+        headers={"x-goog-api-key": s.tts_api_key, "Content-Type": "application/json"},
+        json=body, timeout=s.tts_timeout,
+    )
+    r.raise_for_status()
+    parts = r.json()["candidates"][0]["content"]["parts"]
+    inline = next(p["inlineData"] for p in parts if "inlineData" in p)
+    return base64.b64decode(inline["data"])
 
 
 def _set_error(msg: str | None) -> None:
@@ -180,16 +218,33 @@ def synthesize(text: str) -> bytes | None:
             },
         },
     }
+    # Model codes move between previews, and a code that is valid for one key
+    # may not be enabled for another. Try the configured one, then the
+    # documented fallbacks, and remember whichever answered so the next call
+    # goes straight there.
+    candidates = [_WORKING_MODEL] if _WORKING_MODEL else []
+    candidates += [m for m in [s.tts_model, *s.tts_model_fallbacks] if m not in candidates]
+
+    pcm = None
+    last: Exception | None = None
+    for model in candidates:
+        try:
+            pcm = _call(model, body, s)
+            _remember_model(model)
+            last = None
+            break
+        except httpx.HTTPStatusError as exc:
+            last = exc
+            if _is_unknown_model(exc):
+                continue        # try the next code
+            break               # a real failure: a bad key, a quota, an outage
+        except Exception as exc:                  # noqa: BLE001
+            last = exc
+            break
+
     try:
-        r = httpx.post(
-            ENDPOINT.format(model=s.tts_model),
-            headers={"x-goog-api-key": s.tts_api_key, "Content-Type": "application/json"},
-            json=body, timeout=s.tts_timeout,
-        )
-        r.raise_for_status()
-        parts = r.json()["candidates"][0]["content"]["parts"]
-        inline = next(p["inlineData"] for p in parts if "inlineData" in p)
-        pcm = base64.b64decode(inline["data"])
+        if last is not None:
+            raise last
     except httpx.HTTPStatusError as exc:
         # Google puts the actionable part in the body: an unknown model, a
         # rejected key, a quota. A bare "502" sent the last report round in
