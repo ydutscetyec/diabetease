@@ -10,6 +10,13 @@
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css" crossorigin="">
 <link rel="stylesheet" href="/assets/styles.css">
+<!-- Without these a browser falls back to requesting /favicon.ico and logs a
+     404 on every page load. The SVG is used where it is supported and scales
+     to any size; the .ico carries 16/32/48/64 for bookmark bars and the
+     in-app webviews that ignore the SVG. -->
+<link rel="icon" href="/favicon.ico" sizes="any">
+<link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/assets/apple-touch-icon.png">
 <link rel="manifest" href="/manifest.webmanifest">
 <meta name="theme-color" content="#FFF6F2" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#1C0E20" media="(prefers-color-scheme: dark)">

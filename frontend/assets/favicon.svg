@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="DiabetEASE">
+  <title>DiabetEASE</title>
+  <!-- The same droplet the rail brand uses, on the brand green. A filled
+       tile rather than a bare glyph: at 16px a tab favicon needs its own
+       background to stay legible against both light and dark browser chrome. -->
+  <rect width="64" height="64" rx="14" fill="#0C6E5A"/>
+  <!-- The droplet path spans x 6-18, y 2-19 inside its 24x24 box, so it is
+       not centred by its own coordinates. Scaled 1.75 and offset to put the
+       visible shape in the middle of the tile and fill more of it: at 16px
+       the earlier, smaller glyph read as a dot. -->
+  <g transform="translate(11 13.6) scale(1.75)" fill="#FFFFFF">
+    <path d="M12 2C8 7 6 10 6 13a6 6 0 0 0 12 0c0-3-2-6-6-11z"/>
+  </g>
+</svg>
