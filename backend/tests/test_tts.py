@@ -39,11 +39,17 @@ def _clear():
     tts._CACHE.clear()
     tts._SPEAKABLE = None
     tts._WORKING_MODEL = None
+    tts._BLOCKED_UNTIL = 0.0
+    tts._BLOCKED_WHY = ""
+    tts._LAST_ERROR = None
     get_settings.cache_clear()
     yield
     tts._CACHE.clear()
     tts._SPEAKABLE = None
     tts._WORKING_MODEL = None
+    tts._BLOCKED_UNTIL = 0.0
+    tts._BLOCKED_WHY = ""
+    tts._LAST_ERROR = None
     get_settings.cache_clear()
 
 
@@ -326,6 +332,7 @@ def test_a_success_clears_a_previous_reason(configured, monkeypatch):
     tts.synthesize(CORPUS["topics"][0]["answer"])
     assert tts.last_error()
     tts._CACHE.clear()
+    tts._BLOCKED_UNTIL = 0.0          # the cooldown window has passed
     monkeypatch.setattr(tts.httpx, "post", lambda *a, **k: _audio_reply())
     assert tts.synthesize(CORPUS["topics"][1]["answer"])
     assert tts.last_error() is None
@@ -399,3 +406,68 @@ def test_status_reports_the_model_that_actually_answered(configured, monkeypatch
                         if "3.1" in url else _audio_reply())
     tts.synthesize(CORPUS["topics"][0]["answer"])
     assert tts.status()["model"] == "gemini-2.5-flash-preview-tts"
+
+
+
+# ------------------------------------------------- not asking a dead service
+
+def test_a_quota_failure_stops_the_next_request_going_out(configured, monkeypatch):
+    """A key with no TTS quota answers 429 to everything. Without a pause,
+    every reply pays a round trip to Google before falling back -- slower for
+    the reader, and billed as usage besides."""
+    calls = []
+    monkeypatch.setattr(tts.httpx, "post", lambda *a, **k: (
+        calls.append(1),
+        _ErrReply(429, {"error": {"message": "You exceeded your current quota"}}))[1])
+    assert tts.synthesize(CORPUS["topics"][0]["answer"]) is None
+    assert tts.cooling_off() > 0, "nothing paused after a quota rejection"
+    assert tts.synthesize(CORPUS["topics"][1]["answer"]) is None
+    assert len(calls) == 1, "a second request went out while out of quota"
+
+
+@pytest.mark.parametrize(
+    "code,pauses",
+    [(429, True),        # quota window
+     (401, True),        # a key will not start working on its own
+     (403, True),
+     (500, True),        # upstream outage
+     (404, False)],      # unknown model: handled by walking the list
+)
+def test_which_failures_pause_the_service(configured, monkeypatch, code, pauses):
+    monkeypatch.setattr(tts.httpx, "post", lambda *a, **k: _ErrReply(
+        code, {"error": {"message": "x"}}))
+    tts.synthesize(CORPUS["topics"][0]["answer"])
+    assert (tts.cooling_off() > 0) is pauses, f"{code} pause={tts.cooling_off()}"
+
+
+def test_the_quota_pause_is_longer_than_the_outage_pause(configured, monkeypatch):
+    """A quota window is minutes; an outage may clear in seconds."""
+    monkeypatch.setattr(tts.httpx, "post", lambda *a, **k: _ErrReply(
+        429, {"error": {"message": "quota"}}))
+    tts.synthesize(CORPUS["topics"][0]["answer"])
+    quota = tts.cooling_off()
+    tts._BLOCKED_UNTIL = 0.0
+    monkeypatch.setattr(tts.httpx, "post", lambda *a, **k: _ErrReply(503))
+    tts.synthesize(CORPUS["topics"][1]["answer"])
+    assert quota > tts.cooling_off() > 0
+
+
+def test_cached_audio_is_still_served_while_paused(configured, monkeypatch):
+    """The pause is about not calling out. Audio already paid for should
+    still play."""
+    answer = CORPUS["topics"][0]["answer"]
+    monkeypatch.setattr(tts.httpx, "post", lambda *a, **k: _audio_reply())
+    first = tts.synthesize(answer)
+    assert first
+    tts._cool_off(600, "quota")
+    assert tts.synthesize(answer) == first
+
+
+def test_health_shows_why_the_voice_is_paused(configured, monkeypatch):
+    monkeypatch.setattr(tts.httpx, "post", lambda *a, **k: _ErrReply(
+        429, {"error": {"message": "You exceeded your current quota"}}))
+    tts.synthesize(CORPUS["topics"][0]["answer"])
+    st = tts.status()
+    assert st["cooling_off_seconds"] > 0
+    assert "quota" in (st["paused_because"] or "").lower()
+    assert "429" in (st["last_error"] or "")

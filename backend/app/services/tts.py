@@ -28,6 +28,7 @@ import json
 import logging
 import struct
 import threading
+import time
 from pathlib import Path
 
 import httpx
@@ -121,6 +122,9 @@ def status() -> dict:
         "language": s.tts_language,
         "detail": "Candie's reviewed answers are spoken by a hosted voice. "
                   "Nothing a patient types is sent.",
+        "cooling_off_seconds": round(cooling_off()),
+        "last_error": _LAST_ERROR,
+        "paused_because": _BLOCKED_WHY if cooling_off() > 0 else None,
     }
 
 
@@ -141,6 +145,25 @@ def wav_from_pcm(pcm: bytes) -> bytes:
 
 
 _WORKING_MODEL: str | None = None
+
+# When to stop asking. A key with no TTS quota answers 429 to every request,
+# so without this each reply pays a round trip to Google before falling back
+# to the browser voice -- slower for the reader and billed as usage besides.
+_BLOCKED_UNTIL: float = 0.0
+_BLOCKED_WHY: str = ""
+QUOTA_COOLDOWN_S = 15 * 60          # quota windows are minutes, not seconds
+TRANSIENT_COOLDOWN_S = 60           # an outage or a timeout
+
+
+def _cool_off(seconds: float, why: str) -> None:
+    global _BLOCKED_UNTIL, _BLOCKED_WHY
+    _BLOCKED_UNTIL = time.monotonic() + seconds
+    _BLOCKED_WHY = why
+
+
+def cooling_off() -> float:
+    """Seconds left before the hosted voice is tried again; 0 if it is live."""
+    return max(0.0, _BLOCKED_UNTIL - time.monotonic())
 
 
 def _remember_model(model: str) -> None:
@@ -204,7 +227,9 @@ def synthesize(text: str) -> bytes | None:
     with _LOCK:
         hit = _CACHE.get(key)
     if hit is not None:
-        return hit
+        return hit                   # cached audio is free, cooldown or not
+    if cooling_off() > 0:
+        return None
 
     # The style line steers delivery; the model reads what follows it.
     prompt = f"{s.tts_style}\n\n{_norm(text)}" if s.tts_style else _norm(text)
@@ -254,15 +279,29 @@ def synthesize(text: str) -> bytes | None:
             reason = str(exc.response.json().get("error", {}).get("message", ""))[:300]
         except Exception:                          # noqa: BLE001
             reason = (exc.response.text or "")[:300]
-        _set_error(f"HTTP {exc.response.status_code}: {reason}".strip())
+        code = exc.response.status_code
+        _set_error(f"HTTP {code}: {reason}".strip())
+        # 429 is a quota window, 401/403 a key that will not start working on
+        # its own, and 5xx an outage. None of them is worth retrying on the
+        # next sentence.
+        if code == 429:
+            _cool_off(QUOTA_COOLDOWN_S, f"quota exceeded ({reason[:120]})")
+        elif code in (401, 403):
+            _cool_off(QUOTA_COOLDOWN_S, f"the key was rejected ({reason[:120]})")
+        elif code >= 500:
+            _cool_off(TRANSIENT_COOLDOWN_S, f"upstream {code}")
         return None
     except Exception as exc:                      # noqa: BLE001 - never break the reply
         _set_error(f"{type(exc).__name__}: {exc}"[:300])
+        _cool_off(TRANSIENT_COOLDOWN_S, type(exc).__name__)
         return None
 
     if not pcm:
         _set_error("the service returned no audio")
         return None
+    # No _cool_off(0) here: synthesize() returns early while paused, so
+    # reaching this line already means the window had expired. Clearing it
+    # again was a no-op that no test could distinguish.
     _set_error(None)
     wav = wav_from_pcm(pcm)
     with _LOCK:
