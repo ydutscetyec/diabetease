@@ -88,7 +88,8 @@ def speakable_texts() -> frozenset[str]:
         log.warning("tts: could not read the corpus; only fixed replies are speakable")
 
     from ..routers import chatbot as _chat
-    for name in ("DISCLAIMER", "REFUSAL", "NO_MATCH", "CLINICAL_DECLINE", "SUGGEST_LEAD"):
+    for name in ("DISCLAIMER", "REFUSAL", "NO_MATCH", "CLINICAL_DECLINE",
+                 "SUGGEST_LEAD", "GREETING", "THANKS", "GOODBYE"):
         value = getattr(_chat, name, None)
         if isinstance(value, str):
             texts.add(_norm(value))

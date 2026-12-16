@@ -52,6 +52,66 @@ CLINICAL_DECLINE = (
 )
 SUGGEST_LEAD = "Hindi ko po masyadong sakop iyan. Pero puwede ko pong ipaliwanag ang mga ito:"
 
+# Purely social messages. These are interface strings, not corpus answers: they
+# carry no ADA source, so they are reported on the "suggestions" route and the
+# page labels them neither reviewed nor generated. They exist so that a plain
+# "Hello" gets a reply on a deployment with no model reachable, where step 5
+# cannot run at all.
+GREETING = (
+    "Kumusta po! Ako si Candie. Puwede po tayong mag-usap tungkol sa Type 2 "
+    "diabetes \u2014 ang sintomas, HbA1c, mga glucose threshold, prediabetes, "
+    "kung sino ang dapat magpa-test, at ang testing centre map. Ano po ang "
+    "gusto ninyong malaman?"
+)
+THANKS = (
+    "Walang anuman po! Kung may iba pa kayong gustong itanong tungkol sa Type 2 "
+    "diabetes o sa mga testing centre, nandito lang po ako."
+)
+GOODBYE = (
+    "Salamat po sa pagtanong! Ingat po kayo, at magpatingin po kayo sa inyong "
+    "health centre kung may nararamdaman kayo."
+)
+
+# Matched on the WHOLE normalised message, never on a substring. "hello"
+# answers; "hello, what is HbA1c" falls through to retrieval untouched. Bare
+# cries for help ("tulong", "help") are deliberately absent -- those are not
+# small talk and must keep their existing path.
+_SMALLTALK: tuple[tuple[frozenset[str], str], ...] = (
+    (frozenset({
+        "hello", "hello po", "helo", "hallo",
+        "hi", "hi po", "hey", "hey po", "yo",
+        "kumusta", "kumusta po", "kumusta ka", "kumusta ka po", "kamusta", "kamusta po", "kamusta ka", "kamusta ka po", "musta", "musta po",
+        "good morning", "good afternoon", "good evening", "good day",
+        "good morning po", "good afternoon po", "good evening po",
+        "magandang umaga", "magandang hapon", "magandang gabi", "magandang araw",
+        "magandang umaga po", "magandang hapon po", "magandang gabi po",
+        "maayong buntag", "maayong hapon", "maayong gabii", "maayong adlaw",
+    }), GREETING),
+    (frozenset({
+        "thanks", "thanks po", "thank you", "thank you po", "thx", "ty", "ok thanks", "okay thanks", "ok thank you",
+        "salamat", "salamat po", "maraming salamat",
+        "maraming salamat po", "daghang salamat", "daghang salamat po",
+    }), THANKS),
+    (frozenset({
+        "bye", "bye bye", "goodbye", "good bye", "see you", "see you po",
+        "paalam", "paalam po", "babay", "babay po",
+    }), GOODBYE),
+)
+
+
+def _smalltalk(text: str) -> str | None:
+    """Fixed reply for a message that is purely social, else None.
+
+    The whole message must be a known phrase. Anything with a real question
+    attached falls through, and the two safety steps have already run before
+    this is reached, so an emergency or a dosing request can never land here.
+    """
+    phrase = " ".join(text.split())
+    for triggers, reply in _SMALLTALK:
+        if phrase in triggers:
+            return reply
+    return None
+
 # A question is CLINICAL if it touches disease, the body, tests or results.
 # Clinical questions may only be answered from the reviewed corpus; if retrieval
 # misses, Candie declines rather than letting a model improvise medicine.
@@ -227,7 +287,8 @@ def _suggestions(query: str, n: int = 3) -> list[str]:
 async def chat(body: ChatRequest, db: Session = Depends(get_db)) -> ChatResponse:
     """Routing, in a fixed order. Each step can only narrow what follows.
 
-        emergency -> refusal -> grounded retrieval -> open generation -> decline
+        emergency -> refusal -> grounded retrieval -> small talk
+        -> open generation -> decline
 
     The two safety steps run before any generation path exists, and a question
     classified as clinical never reaches open generation.
@@ -273,6 +334,17 @@ async def chat(body: ChatRequest, db: Session = Depends(get_db)) -> ChatResponse
         return ChatResponse(reply=topic["answer"], mode="rule_based",
                             matched_topic=topic["id"], route="grounded",
                             grounded=True, disclaimer=DISCLAIMER)
+
+    # 3a. Small talk, only once retrieval has missed. A reviewed answer always
+    #     wins: "who are you" is a corpus topic and must keep its sourced reply,
+    #     so this can never shadow one. It exists because on a deployment with no
+    #     model reachable step 5 cannot run at all, and a plain "Hello" would
+    #     otherwise fall through to NO_MATCH. Whole-message match only, and both
+    #     safety steps have already run.
+    chat_reply = _smalltalk(text)
+    if chat_reply is not None:
+        return ChatResponse(reply=chat_reply, mode="rule_based", matched_topic=None,
+                            route="suggestions", grounded=True, disclaimer=DISCLAIMER)
 
     # 4. No corpus hit on a clinical question. With CLINICAL_OPEN_ANSWERS on,
     #    this goes to the model under a stricter prompt; the answer is flagged
