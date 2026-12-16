@@ -271,12 +271,13 @@
       ]
     }
   ];
-  var VIEW_IDS = ["dashboard", "guide", "assess", "results", "forecast", "parameters", "centers", "learn", "reports", "research", "account", "settings"];
+  var VIEW_IDS = ["dashboard", "guide", "assess", "results", "forecast", "parameters", "centers", "learn", "reports", "research", "account", "settings", "disclaimer"];
   var CRUMBS = {
     dashboard: "Dashboard", guide: "User guide", assess: "Risk assessment", results: "Assessment result",
     forecast: "Risk forecasting", parameters: "Health parameters", centers: "Testing centre map",
     learn: "Educational resources", reports: "Reports and history",
-    research: "Research and evaluation", account: "Account", settings: "Settings and privacy"
+    research: "Research and evaluation", account: "Account", settings: "Settings and privacy",
+    disclaimer: "Disclaimer and data privacy"
   };
 
 function buildNav() {

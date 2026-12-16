@@ -2290,6 +2290,9 @@ h1, h2, h3 { color: var(--text); }
   border-top:1px solid var(--line);
   display:grid; grid-template-columns:1fr 1fr; gap:var(--s-5) var(--s-7)}
 .sitefoot-base p{margin:0; font-size:.78rem; color:var(--text-2); line-height:1.5}
+/* .sitefoot a is sized and underlined for the nav columns; in the base row that
+   makes the disclaimer link read as a sentence rather than something to press. */
+.sitefoot-base a{font-size:inherit; text-decoration:underline; text-underline-offset:2px}
 
 @media (max-width:900px){
   .sitefoot-grid{grid-template-columns:1fr 1fr}
