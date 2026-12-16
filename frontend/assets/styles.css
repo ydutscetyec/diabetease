@@ -2264,8 +2264,11 @@ h1, h2, h3 { color: var(--text); }
 .crosses li::before{content:"✕"; background:var(--danger-bg); color:var(--danger-ink)}
 
 /* Footer. */
+/* 100px at the foot is the same FAB run-out .work uses: the chat button is
+   fixed at the bottom-right, and the disclaimer's second column now reaches
+   into the corner it floats over. */
 .sitefoot{border-top:1px solid var(--line); background:var(--card);
-  padding:var(--s-8) var(--s-7) var(--s-7)}
+  padding:var(--s-8) var(--s-7) 100px}
 .sitefoot-grid{display:grid; gap:var(--s-7); max-width:1100px; margin:0 auto;
   grid-template-columns:1.6fr 1fr 1fr 1fr}
 .sitefoot-brand strong{display:block; font-family:var(--font-head);
@@ -2278,13 +2281,19 @@ h1, h2, h3 { color: var(--text); }
 .sitefoot a{color:var(--text); text-decoration:none; font-size:.88rem}
 .sitefoot a:hover{color:var(--green-ink); text-decoration:underline}
 .sitefoot a:focus-visible{outline:2px solid var(--focus); outline-offset:2px}
-.sitefoot-base{max-width:1100px; margin:var(--s-8) auto 0; padding-top:var(--s-6);
-  border-top:1px solid var(--line)}
-.sitefoot-base p{margin:0 0 var(--s-4); font-size:.82rem; color:var(--text-2); line-height:1.6}
-.sitefoot-base p:last-child{margin-bottom:0}
+/* The disclaimer has to stay in full -- it is what the system is not -- but it
+   does not have to read as a wall. Two columns on a wide screen halve its
+   height and use the space the nav above leaves empty; the type drops a step
+   below the nav so it sits as a footnote rather than a fifth column. Colour is
+   unchanged at --text-2, 8:1 on --card in both themes. */
+.sitefoot-base{max-width:1100px; margin:var(--s-7) auto 0; padding-top:var(--s-5);
+  border-top:1px solid var(--line);
+  display:grid; grid-template-columns:1fr 1fr; gap:var(--s-5) var(--s-7)}
+.sitefoot-base p{margin:0; font-size:.78rem; color:var(--text-2); line-height:1.5}
 
 @media (max-width:900px){
   .sitefoot-grid{grid-template-columns:1fr 1fr}
+  .sitefoot-base{grid-template-columns:1fr}
 }
 @media (max-width:560px){
   .findband,.promo{padding:var(--s-6)}
