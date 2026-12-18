@@ -366,8 +366,10 @@
         <span class="howstep-n">2</span>
         <h3>Your answers meet published thresholds</h3>
         <p>They are compared against the diagnostic and screening criteria in the
-          ADA Standards of Care. No model, no score, no probability — the
-          comparison is a rule anyone can look up and check.</p>
+          ADA Standards of Care. No model and no probability — the comparison is
+          a rule anyone can look up and check. Answer the optional questionnaire
+          items as well and you also get a ten-year risk band, which is a second
+          published rule, kept separate from this one.</p>
       </div>
       <div class="card howstep">
         <span class="howstep-n">3</span>
@@ -649,7 +651,7 @@
              stroke-linecap="round" stroke-linejoin="round"><path d="M20.8 8.6a5.5 5.5 0 0 0-9.3-2.9l-.5.5-.5-.5A5.5 5.5 0 0 0 3.2 13l8.3 8.3 8.3-8.3a5.5 5.5 0 0 0 1-4.4z"/></svg>
       </span>
       <h3>Just for your wellbeing</h3>
-      <p>This check helps you decide whether a blood test is worth getting. It is not a diagnosis, and it produces no score.</p>
+      <p>This check helps you decide whether a blood test is worth getting. It is not a diagnosis. If you answer the optional questionnaire items it also gives a ten-year risk band, which is a published questionnaire&rsquo;s reading of your answers, not a result about you.</p>
       <div class="reassure">
         <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
              stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
@@ -678,25 +680,26 @@
   <!-- ====================================================== forecast -->
   <section class="view" id="v-forecast">
     <div class="pagehead">
-      <p class="eyebrow">NOT YET AVAILABLE</p><h1>Risk forecasting</h1>
-      <p>Projection of Type 2 diabetes risk over a defined time horizon.</p>
+      <p class="eyebrow">BAND ONLY, NO PERCENTAGE</p><h1>Risk forecasting</h1>
+      <p>Ten-year risk of developing Type 2 diabetes, from a published questionnaire.</p>
     </div>
     <div class="banner">
       <p class="eyebrow">Status</p>
-      <h2>Not available</h2>
-      <p>Forecasting requires longitudinal data and a validated model. Neither is currently available, so no projection is shown.</p>
+      <h2>Available as a band</h2>
+      <p>This system does not forecast on its own and has no model that could. What it does is apply the Finnish Diabetes Risk Score (FINDRISC), a questionnaire whose authors derived it on a cohort followed over time. The ten-year claim is theirs, not ours. It appears at the end of a risk assessment when all eight of its items have been answered, and never otherwise.</p>
     </div>
     <div class="card">
-      <div class="card-head"><h2>Requirements</h2></div>
+      <div class="card-head"><h2>What changed, and what did not</h2></div>
+      <p>This page used to say forecasting was unavailable, on five grounds. Two of them are met by borrowing a published instrument instead of fitting one. Three still stand, and they are the reason a percentage is nowhere on this site.</p>
       <div class="tablewrap"><table>
-        <tr><th>Requirement</th><th>Why</th><th>Status</th></tr>
-        <tr><td>Longitudinal dataset</td><td>Onset prediction requires individuals followed over time with diagnosis dates recorded.</td><td><span class="tag tag-bad">Not secured</span></td></tr>
-        <tr><td>A comparable population</td><td>A model fitted to a foreign cohort carries that cohort&rsquo;s base rates into South Cotabato without saying so.</td><td><span class="tag tag-bad">Not secured</span></td></tr>
-        <tr><td>Measured anthropometrics</td><td>BMI and waist circumference do most of the work in published Type 2 risk tools; self-reported height and weight are not equivalent.</td><td><span class="tag tag-warn">Partially available</span></td></tr>
-        <tr><td>A stated prediction horizon</td><td>Risk estimates require a defined time window; 5-year and lifetime risk differ.</td><td><span class="tag tag-warn">Not yet defined</span></td></tr>
-        <tr><td>Calibration analysis</td><td>Probabilities may only be displayed once checked against observed frequencies.</td><td><span class="tag tag-bad">Not performed</span></td></tr>
+        <tr><th>Requirement</th><th>Where it stands</th><th>Status</th></tr>
+        <tr><td>Longitudinal dataset</td><td>No longer needed here. Onset prediction does require people followed over time with diagnosis dates &mdash; Lindstr&ouml;m and Tuomilehto had such a cohort, and this system applies their published result rather than fitting its own.</td><td><span class="tag tag-ok">Met by the instrument</span></td></tr>
+        <tr><td>A stated prediction horizon</td><td>Ten years, which is the questionnaire's own window.</td><td><span class="tag tag-ok">Defined</span></td></tr>
+        <tr><td>Calibration analysis</td><td>Still not performed, and this is why no percentage is shown anywhere. The questionnaire publishes a ten-year figure per band; it is a Finnish rate, never checked against how often diabetes develops here.</td><td><span class="tag tag-bad">Not performed</span></td></tr>
+        <tr><td>A comparable population</td><td>Partly answered. Philippine studies measured whether the questionnaire ranks people correctly &mdash; ROC-AUC 0.738 to 0.752 in community screening of 1,752 adults &mdash; which is what the band rests on. They did not establish local base rates, which is what a percentage would need.</td><td><span class="tag tag-warn">Ranking only</span></td></tr>
+        <tr><td>Measured anthropometrics</td><td>Still a weakness. BMI and waist circumference carry most of the weight in this questionnaire, and both are typed in rather than measured. A waist measured with a tape at the health centre would be worth more than either.</td><td><span class="tag tag-warn">Self-reported</span></td></tr>
       </table></div>
-      <p><small>The ADA&rsquo;s own screening route is a risk-factor check followed by a laboratory test, not a questionnaire that returns a number. This system follows that route.</small></p>
+      <p><small>The ADA&rsquo;s own screening route is a risk-factor check followed by a laboratory test. That route is unchanged and is still what the assessment follows: the band sits beside it and decides nothing. No result here is a diagnosis, and the system still produces no risk score of its own.</small></p>
     </div>
   </section>
 

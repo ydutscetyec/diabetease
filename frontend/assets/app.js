@@ -2426,10 +2426,10 @@ function buildNav() {
         rc.appendChild(rp);
 
         var rd = el("p");
-        rd.textContent = "FINDRISC " + fc.points + " points out of 26. For this "
-          + "band the questionnaire's published estimate is " 
-          + fc.published_ten_year_risk + " people developing type 2 diabetes "
-          + "within ten years.";
+        rd.textContent = "FINDRISC " + fc.points + " points out of 26, on a "
+          + "questionnaire about the ten-year risk of developing type 2 "
+          + "diabetes. The band is shown without a percentage on purpose: see "
+          + "below.";
         rc.appendChild(rd);
 
         var det = el("details", "card subcard");
@@ -2447,11 +2447,20 @@ function buildNav() {
         det.appendChild(ul);
         rc.appendChild(det);
 
-        rc.appendChild(note("warn", "What this estimate is not",
-          "It is not a diagnosis, and it is not a result for you personally. "
-          + "It is what the published questionnaire reports for everyone with "
-          + "this points total. It says nothing about whether you have type 2 "
-          + "diabetes now: that is the question the rest of this page answers."));
+        rc.appendChild(note("warn", "Why there is no percentage here",
+          "The questionnaire does publish a ten-year figure for each band, and "
+          + "it is deliberately not shown. That figure comes from a Finnish "
+          + "population, and nobody has checked it against how often diabetes "
+          + "actually develops in South Cotabato. What the local studies did "
+          + "measure is whether the questionnaire puts people in the right "
+          + "order, which is what the band says. A percentage would be "
+          + "Finland's rate wearing a local label."));
+        rc.appendChild(note("warn", "What this is not",
+          "It is not a diagnosis, and it is not a result for you personally: "
+          + "it is what the questionnaire reports for everyone with this "
+          + "points total. It says nothing about whether you have type 2 "
+          + "diabetes now, which is the question the rest of this page "
+          + "answers."));
       } else if (fc.suppressed_reason) {
         var sp = el("p"); sp.textContent = fc.suppressed_reason;
         rc.appendChild(sp);

@@ -89,10 +89,35 @@ def test_every_band_boundary(points, band):
     assert got == band
 
 
-def test_the_band_carries_the_instruments_own_risk_wording():
+def test_the_band_travels_but_the_frequency_does_not():
+    """Discrimination is what the Philippine studies validated, and that is
+    what a band expresses. The published ten-year frequency is a Finnish rate
+    with no local calibration behind it, so it must not reach anyone."""
     r = score(FindriscInput(**HIGHEST))
     assert r.band == "very high"
-    assert r.published_ten_year_risk == "about 1 in 2"
+    assert not hasattr(r, "published_ten_year_risk")
+
+
+def test_no_absolute_frequency_reaches_the_response(client):
+    """The figures live in triage.py for audit. None may be rendered."""
+    from dataclasses import asdict
+    blob = repr(asdict(score(FindriscInput(**HIGHEST))))
+    for figure in ("1 in 100", "1 in 25", "1 in 6", "1 in 3", "1 in 2"):
+        assert figure not in blob, f"the payload carries {figure!r}"
+    body = client.post("/api/v1/assessments", json=COMPLETE).json()
+    for figure in ("1 in 100", "1 in 25", "1 in 6", "1 in 3", "1 in 2"):
+        assert figure not in repr(body["forecast"])
+
+
+def test_the_page_renders_no_percentage_for_a_band():
+    """A later edit could reintroduce it in the view instead of the payload."""
+    js = (ROOT_JS := __import__("pathlib").Path(__file__).resolve().parents[2]
+          / "frontend" / "assets" / "app.js").read_text(encoding="utf-8")
+    i = js.index('rc = card("Ten-year risk estimate")')
+    card_src = js[i: js.index("host.appendChild(rc);", i)]
+    for figure in ("1 in 100", "1 in 25", "1 in 6", "1 in 3", "1 in 2"):
+        assert figure not in card_src
+    assert "published_ten_year_risk" not in card_src
 
 
 # ------------------------------------------------------- nothing is imputed

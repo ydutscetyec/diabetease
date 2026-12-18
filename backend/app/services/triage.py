@@ -100,9 +100,11 @@ FINDRISC_POINTS = {
     "family_history": {"none": 0, "second_degree": 3, "first_degree": 5},
 }
 
-# Upper bound of each band and its label. The risk figures are the
-# instrument's own published estimates, carried as text because they are
-# quotations, not values this system computes.
+# Upper bound of each band, its label, and the instrument's own published
+# ten-year frequency. The frequency is recorded here for audit and is NOT
+# shown to anyone: it is a Finnish rate, and no calibration against observed
+# frequencies in South Cotabato has been done. See findrisc.py on why the band
+# travels and the number does not.
 FINDRISC_BANDS = (
     (6, "low", "about 1 in 100"),
     (11, "slightly elevated", "about 1 in 25"),

@@ -69,7 +69,6 @@ class FindriscResult:
     # from a published instrument, which is a different kind of thing.
     points: int | None = None
     band: str | None = None
-    published_ten_year_risk: str | None = None
     breakdown: list[dict] = field(default_factory=list)
     missing: list[str] = field(default_factory=list)
     suppressed_reason: str | None = None
@@ -162,16 +161,22 @@ def score(data: FindriscInput, *, emergency: bool = False,
         return FindriscResult(available=False, missing=missing)
 
     total = sum(int(p) for p in points.values())  # type: ignore[arg-type]
-    band = risk = None
-    for ceiling, name, published in FINDRISC_BANDS:
+    band = None
+    for ceiling, name, _published in FINDRISC_BANDS:
         if total <= ceiling:
-            band, risk = name, published
+            band = name
             break
 
+    # The band travels; the published frequency behind it does not. The two
+    # rest on different evidence. Discrimination -- putting people in the right
+    # order -- is what the Philippine validations measured, at ROC-AUC 0.738 to
+    # 0.752, and it is what the band expresses. Calibration, which is what makes
+    # an absolute frequency mean anything in a given population, has never been
+    # done here, and "about 1 in 3" is a Finnish ten-year rate. Showing it would
+    # carry Finland's base rate into South Cotabato under a local label.
     return FindriscResult(
         available=True,
         points=total,
         band=band,
-        published_ten_year_risk=risk,
         breakdown=[{"item": label, "points": points[key]} for key, label in ITEMS],
     )
