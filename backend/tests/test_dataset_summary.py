@@ -93,9 +93,15 @@ def test_the_label_counts_sum_to_the_cohort(client, admin_token):
 
 # ------------------------------------------------------------------ the page
 
+def _strip_comments(src: str) -> str:
+    """A figure mentioned in a comment is not a figure the page shows."""
+    return re.sub(r"//[^\n]*", "", src)
+
+
 def _card() -> str:
     i = JS.index('dh.textContent = "Dataset and model"')
-    return JS[JS.index("var ds = b.dataset || {};"): JS.index("host.appendChild(dcard);", i)]
+    return _strip_comments(
+        JS[JS.index("var ds = b.dataset || {};"): JS.index("host.appendChild(dcard);", i)])
 
 
 def test_the_card_states_no_figure_of_its_own():

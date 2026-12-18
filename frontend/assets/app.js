@@ -1285,6 +1285,81 @@ function buildNav() {
           host.appendChild(dcard);
         }
 
+        // Distribution of the cohort across each parameter, counted from the
+        // file on the server. Same rule as the table above: no figure is
+        // written here, only read.
+        var dist = ds.distribution;
+        if (dist && dist.groups) {
+          var pcard = el("div", "card subcard");
+          var ph = el("h3"); ph.textContent = "Cohort distribution";
+          pcard.appendChild(ph);
+
+          var age = dist.age_years;
+          if (age) {
+            var ap = el("p", "muted");
+            ap.textContent = "Age in years: minimum " + age.minimum
+              + ", median " + age.median + ", maximum " + age.maximum
+              + ". Reported as a range rather than bands, because no age band"
+              + " is defined anywhere in the system.";
+            pcard.appendChild(ap);
+          }
+
+          var pwrap = el("div", "tablewrap");
+          var ptbl = document.createElement("table");
+          var pthead = document.createElement("thead"), phtr = document.createElement("tr");
+          ["Parameter / category", "Frequency", "Percentage"].forEach(function (h) {
+            var th = document.createElement("th"); th.textContent = h; phtr.appendChild(th);
+          });
+          pthead.appendChild(phtr); ptbl.appendChild(pthead);
+          var ptb = document.createElement("tbody");
+
+          dist.groups.forEach(function (g) {
+            var gtr = document.createElement("tr");
+            var gtd = document.createElement("td");
+            gtd.colSpan = 3;
+            var strong = document.createElement("strong");
+            strong.textContent = g.name;
+            gtd.appendChild(strong);
+            gtr.appendChild(gtd); ptb.appendChild(gtr);
+            g.rows.forEach(function (r) {
+              var tr = document.createElement("tr");
+              var c1 = document.createElement("td"); c1.textContent = r.label;
+              var c2 = document.createElement("td"); c2.textContent = String(r.count);
+              var c3 = document.createElement("td"); c3.textContent = r.percent + "%";
+              tr.appendChild(c1); tr.appendChild(c2); tr.appendChild(c3);
+              ptb.appendChild(tr);
+            });
+          });
+
+          var ttr = document.createElement("tr");
+          var t1 = document.createElement("td");
+          var tstrong = document.createElement("strong"); tstrong.textContent = "TOTAL";
+          t1.appendChild(tstrong);
+          var t2 = document.createElement("td");
+          var t2s = document.createElement("strong"); t2s.textContent = String(dist.n);
+          t2.appendChild(t2s);
+          var t3 = document.createElement("td");
+          // Summed from a group rather than written as 100%, so a rounding gap
+          // shows in the total instead of being asserted away.
+          var totalPct = dist.groups.length
+            ? dist.groups[0].rows.reduce(function (a, r) { return a + r.percent; }, 0)
+            : 0;
+          var t3s = document.createElement("strong");
+          t3s.textContent = totalPct.toFixed(1) + "%";
+          t3.appendChild(t3s);
+          ttr.appendChild(t1); ttr.appendChild(t2); ttr.appendChild(t3);
+          ptb.appendChild(ttr);
+
+          ptbl.appendChild(ptb); pwrap.appendChild(ptbl); pcard.appendChild(pwrap);
+          if (dist.band_source) {
+            pcard.appendChild(note("info", "Band edges",
+              "Glucose and HbA1c bands are the thresholds in " + dist.band_source
+              + ", imported rather than restated, so a label and its counting"
+              + " cannot disagree."));
+          }
+          host.appendChild(pcard);
+        }
+
         if (b.model.status !== "active") {
           var ev = b.evaluated_not_activated || [];
           var rt = b.runtime_model || {};

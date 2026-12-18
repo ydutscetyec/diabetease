@@ -75,7 +75,7 @@ def metrics(db: Session = Depends(get_db), admin: dict = Depends(require_admin))
     }
     confirmed_services = db.query(FacilityService).filter(FacilityService.confirmed.is_(True)).count()
 
-    from ..services import inference
+    from ..services import cohort_profile, inference
     runtime_status = inference.status()
 
     active = db.query(ModelVersion).filter(ModelVersion.is_active.is_(True)).one_or_none()
@@ -181,6 +181,9 @@ def metrics(db: Session = Depends(get_db), admin: dict = Depends(require_admin))
             "input_parameters": runtime_status.get("input_parameters"),
             "feature_names": runtime_status.get("feature_names"),
             "outcome_labels": runtime_status.get("outcome_labels"),
+            # Counted from the cohort file on request, not stored anywhere, so
+            # the page cannot show a distribution the data no longer has.
+            "distribution": cohort_profile.profile(),
         },
         "facilities": {
             "total_records": total,
