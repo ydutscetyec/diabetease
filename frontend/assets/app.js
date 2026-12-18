@@ -3464,4 +3464,14 @@ function buildNav() {
         }, wait);
       });
   }
+
+  // Offline support. Registered last and failure is ignored: a browser that
+  // refuses the worker (private mode, no HTTPS, an old phone) must still get a
+  // working online app.
+  if ("serviceWorker" in navigator) {
+    window.addEventListener("load", function () {
+      navigator.serviceWorker.register("/sw.js").catch(function () {});
+    });
+  }
+
 })();
