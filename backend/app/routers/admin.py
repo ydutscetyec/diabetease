@@ -90,6 +90,7 @@ def metrics(db: Session = Depends(get_db), admin: dict = Depends(require_admin))
     # The committed report first: a fresh deployment has an empty database, and
     # without this the registry would claim no model had ever been tried.
     report = Path(__file__).resolve().parents[1] / "data" / "model_evaluation.json"
+    doc: dict = {}
     if report.exists():
         try:
             doc = json.loads(report.read_text(encoding="utf-8"))
@@ -168,6 +169,19 @@ def metrics(db: Session = Depends(get_db), admin: dict = Depends(require_admin))
         }
 
     return {
+        # The dataset as it actually is, for the research page to read instead
+        # of restating. Every value comes from model_evaluation.json or the
+        # loaded artifact; none is typed in here.
+        "dataset": {
+            "cohort": doc.get("cohort"),
+            "evaluation": doc.get("evaluation"),
+            "relabelled_from": doc.get("relabelled_from"),
+            "synthetic": bool((doc.get("provenance") or {}).get("synthetic")),
+            "source": (doc.get("provenance") or {}).get("source"),
+            "input_parameters": runtime_status.get("input_parameters"),
+            "feature_names": runtime_status.get("feature_names"),
+            "outcome_labels": runtime_status.get("outcome_labels"),
+        },
         "facilities": {
             "total_records": total,
             "by_status": by_status,

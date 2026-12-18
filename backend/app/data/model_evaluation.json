@@ -16,6 +16,12 @@
     "source": "app/services/triage.py THRESHOLDS",
     "rule": "Positive if FPG >= 126 mg/dL or HbA1c >= 6.5%"
   },
+  "evaluation": {
+    "method": "5-fold stratified cross-validation",
+    "n_splits": 5,
+    "held_out_split": null,
+    "note": "metrics are computed over all rows via cross_val_predict; there is no separate train/validation/test split"
+  },
   "cohort": {
     "n": 500,
     "label_counts": {

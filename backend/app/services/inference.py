@@ -75,6 +75,17 @@ def status() -> dict[str, Any]:
                 ),
                 "kind": linear.get("kind"),
                 "research_only": True,
+                # Read off the artifact rather than stated, so a retrain that
+                # changes the feature set cannot leave the page claiming the
+                # old one.
+                "input_parameters": (len(linear.get("numeric") or [])
+                                     + len(linear.get("categorical") or [])),
+                "feature_names": (
+                    [f["name"] for f in (linear.get("numeric") or [])]
+                    + [f["name"] for f in (linear.get("categorical") or [])]
+                ),
+                "outcome_labels": [linear.get("negative_label"),
+                                   linear.get("positive_label")],
                 "detail": (
                     "Loaded for research use and reachable only by a signed-in "
                     "researcher. It takes no part in the assessment, which remains a "

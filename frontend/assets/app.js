@@ -1221,6 +1221,70 @@ function buildNav() {
         $("resTag").textContent = b.model.status === "active" ? "Model active" : "No active model";
         $("resTag").className = "tag " + (b.model.status === "active" ? "tag-ok" : "tag-warn");
 
+        // Dataset and model, read from the evaluation report and the loaded
+        // artifact rather than written into the page. If the cohort, the
+        // feature set or the splitter changes, this changes with it; the
+        // figures cannot drift away from what was actually measured.
+        var ds = b.dataset || {};
+        if (ds.cohort) {
+          var dcard = el("div", "card subcard");
+          var dh = el("h3"); dh.textContent = "Dataset and model";
+          dcard.appendChild(dh);
+
+          var rows = [];
+          rows.push(["Cohort records",
+            String(ds.cohort.n) + (ds.synthetic ? " (synthetic)" : "")]);
+          if (ds.relabelled_from && ds.relabelled_from.rule) {
+            rows.push(["Label rule", ds.relabelled_from.rule]);
+          }
+          var lc = ds.cohort.label_counts || {}, lk = Object.keys(lc);
+          if (lk.length) {
+            rows.push(["Outcome classes", lk.length + " \u2014 " + lk.map(function (k) {
+              return k + " " + lc[k];
+            }).join(", ")]);
+          }
+          var bd = ds.cohort.bands || {}, bk = Object.keys(bd);
+          if (bk.length) {
+            rows.push(["ADA bands", bk.length + " \u2014 " + bk.map(function (k) {
+              return k + " " + bd[k];
+            }).join(", ")]);
+          }
+          if (ds.input_parameters) {
+            rows.push(["Input parameters", String(ds.input_parameters) + " \u2014 "
+              + (ds.feature_names || []).join(", ")]);
+          }
+          if (ds.evaluation) {
+            rows.push(["Evaluation", ds.evaluation.method
+              + (ds.evaluation.held_out_split ? "" : "; no held-out split")]);
+          }
+          rows.push(["Facility records", String(b.facilities.total_records) + " \u2014 "
+            + b.facilities.by_status.verified + " verified, "
+            + b.facilities.by_status.unconfirmed + " unconfirmed"]);
+          rows.push(["Confirmed service claims",
+            String(b.facilities.confirmed_service_claims)]);
+
+          var wrap = el("div", "tablewrap");
+          var tbl = document.createElement("table");
+          var thead = document.createElement("thead"), htr = document.createElement("tr");
+          ["Dataset information", "Recorded value"].forEach(function (h) {
+            var th = document.createElement("th"); th.textContent = h; htr.appendChild(th);
+          });
+          thead.appendChild(htr); tbl.appendChild(thead);
+          var tb = document.createElement("tbody");
+          rows.forEach(function (r) {
+            var tr = document.createElement("tr");
+            var c1 = document.createElement("td"); c1.textContent = r[0];
+            var c2 = document.createElement("td"); c2.textContent = r[1];
+            tr.appendChild(c1); tr.appendChild(c2); tb.appendChild(tr);
+          });
+          tbl.appendChild(tb); wrap.appendChild(tbl); dcard.appendChild(wrap);
+          if (ds.evaluation && ds.evaluation.note) {
+            dcard.appendChild(note("info", "How these were measured", ds.evaluation.note));
+          }
+          if (ds.source) dcard.appendChild(note("info", "Cohort source", ds.source));
+          host.appendChild(dcard);
+        }
+
         if (b.model.status !== "active") {
           var ev = b.evaluated_not_activated || [];
           var rt = b.runtime_model || {};

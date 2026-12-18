@@ -226,6 +226,17 @@ def main() -> int:
             "source": "app/services/triage.py THRESHOLDS",
             "rule": f"Positive if FPG >= {FPG_DX:.0f} mg/dL or HbA1c >= {A1C_DX}%",
         },
+        # Table 2 of the manuscript described a 140/30/30 split. There is no
+        # such split: every metric below is computed over all n rows by
+        # cross_val_predict. Recorded here, from the splitter itself, so the
+        # site and the paper can read it rather than restate it.
+        "evaluation": {
+            "method": f"{cv.get_n_splits()}-fold stratified cross-validation",
+            "n_splits": int(cv.get_n_splits()),
+            "held_out_split": None,
+            "note": "metrics are computed over all rows via cross_val_predict; "
+                    "there is no separate train/validation/test split",
+        },
         "cohort": {
             "n": int(len(df)),
             "label_counts": {k: int(v) for k, v in df.ada_label.value_counts().items()},
