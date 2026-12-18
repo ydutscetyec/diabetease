@@ -2259,6 +2259,23 @@ function buildNav() {
       glucose_test_type: gt,
       glucose_mgdl: gt === "none" || $("glucose").value === "" ? null : Number($("glucose").value),
       hba1c_pct: $("hba1c").value === "" ? null : Number($("hba1c").value),
+      // FINDRISC items. "unknown" travels as "unknown" and the server treats it
+      // as unanswered -- never as "no", which would score zero and understate
+      // the total.
+      waist_cm: $("waist").value === "" ? null : Number($("waist").value),
+      daily_activity_30min: $("act30").value,
+      daily_vegetables: $("veg").value,
+      antihypertensive_ever: $("bpmed").value,
+      high_glucose_ever: $("highglu").value,
+      // A parent, brother or sister outranks a wider relative, so the nearer
+      // answer wins; "none" needs both answered no, or the degree is unknown.
+      family_history_degree: (function () {
+        var near = $("fam").value, wide = $("famwide").value;
+        if (near === "yes") return "first_degree";
+        if (wide === "yes") return "second_degree";
+        if (near === "no" && wide === "no") return "none";
+        return "unknown";
+      })(),
       consent_to_store: false
     };
   }
@@ -2388,6 +2405,74 @@ function buildNav() {
         gc.appendChild(det);
       }
       host.appendChild(gc);
+    }
+
+    // Ten-year risk, from the published FINDRISC questionnaire. The one
+    // forward-looking thing on this page, and it is not this system's: the
+    // points, the bands and the risk wording are all the instrument's. Shown
+    // after the triage and never able to change it. When items are missing it
+    // says which, because a points total built from a short sum reads as a
+    // lower risk than the person has.
+    var fc = body.forecast || {};
+    if (!body.emergency && (fc.available || (fc.missing && fc.missing.length)
+                            || fc.suppressed_reason)) {
+      var rc = card("Ten-year risk estimate");
+
+      if (fc.available) {
+        var rp = el("p");
+        rp.innerHTML = "<b></b>";
+        rp.querySelector("b").textContent =
+          fc.band.charAt(0).toUpperCase() + fc.band.slice(1) + " risk.";
+        rc.appendChild(rp);
+
+        var rd = el("p");
+        rd.textContent = "FINDRISC " + fc.points + " points out of 26. For this "
+          + "band the questionnaire's published estimate is " 
+          + fc.published_ten_year_risk + " people developing type 2 diabetes "
+          + "within ten years.";
+        rc.appendChild(rd);
+
+        var det = el("details", "card subcard");
+        var sum = el("summary"); sum.textContent = "Where the points came from";
+        det.appendChild(sum);
+        var ul = el("ul");
+        (fc.breakdown || []).forEach(function (b) {
+          var li = el("li");
+          li.innerHTML = "<b></b>";
+          li.querySelector("b").textContent = b.item + " — ";
+          li.appendChild(document.createTextNode(
+            b.points + (b.points === 1 ? " point" : " points")));
+          ul.appendChild(li);
+        });
+        det.appendChild(ul);
+        rc.appendChild(det);
+
+        rc.appendChild(note("warn", "What this estimate is not",
+          "It is not a diagnosis, and it is not a result for you personally. "
+          + "It is what the published questionnaire reports for everyone with "
+          + "this points total. It says nothing about whether you have type 2 "
+          + "diabetes now: that is the question the rest of this page answers."));
+      } else if (fc.suppressed_reason) {
+        var sp = el("p"); sp.textContent = fc.suppressed_reason;
+        rc.appendChild(sp);
+      } else {
+        var mp = el("p");
+        mp.textContent = "Not estimated, because the questionnaire is a points "
+          + "total and these answers are missing. A blank answer scores nothing, "
+          + "so a partial total would read lower than your actual risk.";
+        rc.appendChild(mp);
+        var mu = el("ul");
+        fc.missing.forEach(function (m) {
+          var li = el("li"); li.textContent = m; mu.appendChild(li);
+        });
+        rc.appendChild(mu);
+      }
+
+      if (fc.source) rc.appendChild(note("info", "Questionnaire", fc.source));
+      if (fc.local_evidence) {
+        rc.appendChild(note("info", "How well it works here", fc.local_evidence));
+      }
+      host.appendChild(rc);
     }
 
     // Where to go next. An emergency result shows nothing here on purpose: the

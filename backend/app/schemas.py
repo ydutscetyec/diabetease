@@ -36,6 +36,18 @@ class AssessmentRequest(BaseModel):
     glucose_test_type: Literal["none", "fasting", "two_hour", "random"] = "none"
     glucose_mgdl: float | None = Field(default=None, ge=20, le=900)
     hba1c_pct: float | None = Field(default=None, ge=3, le=20)
+    # FINDRISC items. Each defaults to "unknown", which means not answered and
+    # is never read as "no": an unanswered item scores nothing and the forecast
+    # is withheld rather than computed from a short sum. See services/findrisc.
+    waist_cm: float | None = Field(
+        default=None, ge=30, le=250,
+        description="Waist circumference in cm, measured at the navel.")
+    daily_activity_30min: Literal["yes", "no", "unknown"] = "unknown"
+    daily_vegetables: Literal["yes", "no", "unknown"] = "unknown"
+    antihypertensive_ever: Literal["yes", "no", "unknown"] = "unknown"
+    high_glucose_ever: Literal["yes", "no", "unknown"] = "unknown"
+    family_history_degree: Literal[
+        "none", "second_degree", "first_degree", "unknown"] = "unknown"
     consent_to_store: bool = False
 
     @field_validator("risk_factors")
@@ -103,6 +115,10 @@ class AssessmentResponse(BaseModel):
     # One published goal, compared with one measured value. Deliberately not a
     # severity grade: see triage.glycemic_assessment for why there isn't one.
     glycemic: dict
+    # The published FINDRISC instrument, applied as a cited rule. Separate from
+    # everything above: it answers risk of DEVELOPING type 2 diabetes, which the
+    # triage never attempts, and it can neither set nor change a tier.
+    forecast: dict
     threshold_source: str
     model: ModelStatus
     stored: bool

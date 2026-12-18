@@ -77,6 +77,64 @@ THRESHOLD_SOURCE = (
     "Sources checked 16 November 2026."
 )
 
+# ---------------------------------------------------------------- FINDRISC
+#
+# A SECOND instrument, and a different kind of claim from everything above.
+# The ADA values answer "does this person have diabetes now". FINDRISC answers
+# "what is this person's risk of developing it", which the rest of this module
+# deliberately never attempts. It lives here because this file is where every
+# clinical constant is auditable, and it is applied in findrisc.py.
+#
+# Eight items, 0-26. These are the published values; nothing here is derived,
+# fitted or adjusted by this project, and the bands are the instrument's own.
+
+FINDRISC_POINTS = {
+    "age_years": ((45, 0), (55, 2), (65, 3), (None, 4)),
+    "bmi_kg_m2": ((25.0, 0), (30.0, 1), (None, 3)),
+    "waist_cm_male": ((94.0, 0), (102.0, 3), (None, 4)),
+    "waist_cm_female": ((80.0, 0), (88.0, 3), (None, 4)),
+    "daily_activity_30min": {"yes": 0, "no": 2},
+    "daily_vegetables_fruit_berries": {"yes": 0, "no": 1},
+    "antihypertensive_medication_ever": {"no": 0, "yes": 2},
+    "high_blood_glucose_ever": {"no": 0, "yes": 5},
+    "family_history": {"none": 0, "second_degree": 3, "first_degree": 5},
+}
+
+# Upper bound of each band and its label. The risk figures are the
+# instrument's own published estimates, carried as text because they are
+# quotations, not values this system computes.
+FINDRISC_BANDS = (
+    (6, "low", "about 1 in 100"),
+    (11, "slightly elevated", "about 1 in 25"),
+    (14, "moderate", "about 1 in 6"),
+    (20, "high", "about 1 in 3"),
+    (26, "very high", "about 1 in 2"),
+)
+
+FINDRISC_SOURCE = (
+    "Lindstrom J, Tuomilehto J. The diabetes risk score: a practical tool to "
+    "predict type 2 diabetes risk. Diabetes Care 2003;26(3):725-731. "
+    "doi:10.2337/diacare.26.3.725. Eight items, 0-26; the ten-year risk "
+    "figures are the instrument's own. Some online calculators add a ninth "
+    "item scoring one point for male sex: that is not part of the published "
+    "instrument and is not used here. Scoring cross-checked against two "
+    "independent published tables, 18 December 2026."
+)
+
+FINDRISC_LOCAL_EVIDENCE = (
+    "Validated in the Philippines for DETECTING UNDIAGNOSED diabetes, not for "
+    "predicting future onset. Community screening of 1,752 adults aged 20-92 "
+    "(8.6% positive, diabetes confirmed on two separate blood glucose tests) "
+    "gave ROC-AUC 0.738 for FINDRISC, 0.743 modified and 0.752 simplified, "
+    "differences not significant (p=0.172); the authors preferred the "
+    "simplified version under resource constraints. A case-control study in "
+    "an urban Filipino population found FINDRISC the most suitable of six "
+    "tools, sensitivity 0.94 and AUC 0.80 at the published cut-off of 9, "
+    "specificity 0.45; at a cut-off of 11, sensitivity 0.86 and specificity "
+    "0.71. No study has validated it for incidence prediction in a Filipino "
+    "population, so the ten-year figures rest on the original Finnish cohort."
+)
+
 # Table 2.5, verbatim in substance. A person needs overweight or obesity AND at
 # least one of these before the age of 35 for screening to be indicated; from 35
 # it is indicated regardless.

@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+from dataclasses import asdict
 from datetime import date, timedelta
 
 from fastapi import APIRouter, Depends
@@ -10,6 +11,7 @@ from ..database import get_db
 from ..models import AssessmentSession
 from ..schemas import AssessmentRequest, AssessmentResponse
 from ..services import inference
+from ..services import findrisc as findrisc_service
 from ..services.triage import TriageInput, evaluate, glycemic_assessment
 
 router = APIRouter(prefix="/api/v1", tags=["assessment"])
@@ -39,6 +41,28 @@ def create_assessment(payload: AssessmentRequest, db: Session = Depends(get_db))
     )
     result = evaluate(triage_input)
     glycemic = glycemic_assessment(triage_input)
+
+    # "unknown" means not answered, and must not become a zero-point "no".
+    def answered(value: str) -> str | None:
+        return None if value == "unknown" else value
+
+    forecast = findrisc_service.score(
+        findrisc_service.FindriscInput(
+            age=payload.age,
+            sex=payload.sex if payload.sex in ("female", "male") else None,
+            bmi=payload.bmi,
+            waist_cm=payload.waist_cm,
+            daily_activity_30min=answered(payload.daily_activity_30min),
+            daily_vegetables=answered(payload.daily_vegetables),
+            antihypertensive_ever=answered(payload.antihypertensive_ever),
+            high_glucose_ever=answered(payload.high_glucose_ever),
+            family_history=answered(payload.family_history_degree),
+        ),
+        emergency=result.emergency,
+        glucose_test_type=payload.glucose_test_type,
+        glucose_mgdl=payload.glucose_mgdl,
+        hba1c_pct=payload.hba1c_pct,
+    )
 
     model_status = inference.status()
 
@@ -72,6 +96,7 @@ def create_assessment(payload: AssessmentRequest, db: Session = Depends(get_db))
         screening_indicated=result.screening_indicated,
         screening_reason=result.screening_reason,
         glycemic=glycemic,
+        forecast=asdict(forecast),
         threshold_source=result.threshold_source,
         model=model_status,
         stored=stored,

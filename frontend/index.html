@@ -541,6 +541,37 @@
             <span class="hint">Asked because the guideline uses a lower BMI cut-off — 23 instead of 25 — for people of Asian ancestry, and counts it as a risk factor in its own right.</span>
           </div>
 
+          <h3>For the ten-year risk estimate</h3>
+          <span class="hint">These six answers are what the published FINDRISC questionnaire asks. They are optional, and nothing else on this page depends on them — but the estimate is a points total, so a blank answer would quietly lower it. If any are left unanswered you get everything else and no estimate, rather than an estimate that is too low.</span>
+          <div class="field">
+            <label class="fl" for="waist">Waist circumference (cm)</label>
+            <input type="number" id="waist" min="30" max="250" step="0.5" inputmode="decimal">
+            <span class="hint">Measured at the navel, after breathing out. The cut-offs differ for men and women, so this needs the sex answer on the previous step too.</span>
+            <span class="err" id="err-waist"></span>
+          </div>
+          <div class="field">
+            <label class="fl" for="act30">Do you get at least 30 minutes of physical activity most days, at work or in your free time?</label>
+            <select id="act30"><option value="unknown">Not answered</option><option value="yes">Yes</option><option value="no">No</option></select>
+          </div>
+          <div class="field">
+            <label class="fl" for="veg">Do you eat vegetables, fruit or berries every day?</label>
+            <select id="veg"><option value="unknown">Not answered</option><option value="yes">Yes</option><option value="no">No</option></select>
+          </div>
+          <div class="field">
+            <label class="fl" for="bpmed">Have you ever taken medicine for high blood pressure, regularly?</label>
+            <select id="bpmed"><option value="unknown">Not answered</option><option value="no">No</option><option value="yes">Yes</option></select>
+            <span class="hint">The question is about medication you have taken, which is not the same as having been told your blood pressure is high.</span>
+          </div>
+          <div class="field">
+            <label class="fl" for="highglu">Have you ever been found to have high blood glucose — at a check-up, during an illness, or during pregnancy?</label>
+            <select id="highglu"><option value="unknown">Not answered</option><option value="no">No</option><option value="yes">Yes</option></select>
+          </div>
+          <div class="field">
+            <label class="fl" for="famwide">Has any other relative been diagnosed with diabetes — a grandparent, aunt, uncle or cousin?</label>
+            <select id="famwide"><option value="unknown">Not answered</option><option value="no">No</option><option value="yes">Yes</option></select>
+            <span class="hint">Asked separately from the question above because the questionnaire scores a parent, brother or sister higher than a wider relative.</span>
+          </div>
+
           <h3>Anything else that applies</h3>
           <span class="hint">One of these, together with your BMI, is what the guideline looks for below age 35.</span>
           <label class="choice"><input type="checkbox" class="rf" value="physical_inactivity"><span>Little physical activity most weeks</span></label>
