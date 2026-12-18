@@ -2423,14 +2423,9 @@ function buildNav() {
         rp.innerHTML = "<b></b>";
         rp.querySelector("b").textContent =
           fc.band.charAt(0).toUpperCase() + fc.band.slice(1) + " risk.";
+        rp.appendChild(document.createTextNode(
+          " FINDRISC " + fc.points + " of 26."));
         rc.appendChild(rp);
-
-        var rd = el("p");
-        rd.textContent = "FINDRISC " + fc.points + " points out of 26, on a "
-          + "questionnaire about the ten-year risk of developing type 2 "
-          + "diabetes. The band is shown without a percentage on purpose: see "
-          + "below.";
-        rc.appendChild(rd);
 
         var det = el("details", "card subcard");
         var sum = el("summary"); sum.textContent = "Where the points came from";
@@ -2447,20 +2442,23 @@ function buildNav() {
         det.appendChild(ul);
         rc.appendChild(det);
 
-        rc.appendChild(note("warn", "Why there is no percentage here",
-          "The questionnaire does publish a ten-year figure for each band, and "
-          + "it is deliberately not shown. That figure comes from a Finnish "
-          + "population, and nobody has checked it against how often diabetes "
-          + "actually develops in South Cotabato. What the local studies did "
-          + "measure is whether the questionnaire puts people in the right "
-          + "order, which is what the band says. A percentage would be "
-          + "Finland's rate wearing a local label."));
-        rc.appendChild(note("warn", "What this is not",
-          "It is not a diagnosis, and it is not a result for you personally: "
-          + "it is what the questionnaire reports for everyone with this "
-          + "points total. It says nothing about whether you have type 2 "
-          + "diabetes now, which is the question the rest of this page "
-          + "answers."));
+        // One note, not three. The two things a reader must not get wrong are
+        // that this is not about them and that the missing percentage is
+        // deliberate; the evidence behind both is a disclosure below, where a
+        // researcher can still reach every figure.
+        rc.appendChild(note("warn", "Read this as a band, not a number",
+          "Not a diagnosis, and not a result about you: it is what the "
+          + "questionnaire reports for anyone with this total. No percentage "
+          + "is shown because the published one is a Finnish rate that nobody "
+          + "has checked against South Cotabato."));
+
+        var src = el("details", "card subcard");
+        var ssum = el("summary");
+        ssum.textContent = "Source, and how well it works here";
+        src.appendChild(ssum);
+        if (fc.source) src.appendChild(el("p", null, fc.source));
+        if (fc.local_evidence) src.appendChild(el("p", null, fc.local_evidence));
+        rc.appendChild(src);
       } else if (fc.suppressed_reason) {
         var sp = el("p"); sp.textContent = fc.suppressed_reason;
         rc.appendChild(sp);
@@ -2477,10 +2475,6 @@ function buildNav() {
         rc.appendChild(mu);
       }
 
-      if (fc.source) rc.appendChild(note("info", "Questionnaire", fc.source));
-      if (fc.local_evidence) {
-        rc.appendChild(note("info", "How well it works here", fc.local_evidence));
-      }
       host.appendChild(rc);
     }
 
